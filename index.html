@@ -105,6 +105,32 @@ input, select, textarea { font: inherit; color: inherit; }
 .icon-btn.accent:hover { background: var(--sage-soft); }
 
 /* ---------- KPI ---------- */
+.today-strip { padding: 16px 18px 16px; margin-bottom: 16px; }
+.today-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; white-space: nowrap; }
+.today-head strong { font-size: 15px; font-weight: 600; }
+.today-head span { font-size: 13px; color: var(--text-2); }
+.today-head .today-count { margin-left: auto; color: var(--text-3); font-size: 12.5px; }
+.today-row { display: flex; gap: 10px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; margin: -2px; padding: 2px; }
+.today-row::-webkit-scrollbar { display: none; }
+.today-row.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+.today-row.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px); mask-image: linear-gradient(90deg, transparent, #000 56px); }
+.today-row.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent); }
+.today-box { flex: 1 0 160px; max-width: 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 11px 13px 12px; border-radius: 12px; background: var(--surface-2); text-align: left; transition: background .15s, box-shadow .15s; }
+.today-box:hover { background: var(--surface-3); }
+.tb-time { font-size: 17px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tb-name { font-size: 13px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-tag { font-size: 11.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.today-box.next { background: var(--sage-soft); box-shadow: inset 0 0 0 1.5px #B9CDB7; }
+.today-box.next .tb-tag { color: var(--sage-strong); font-weight: 600; }
+.today-box.now { background: var(--green-bg); box-shadow: inset 0 0 0 1.5px #A9D2AE; }
+.today-box.now .tb-tag { color: var(--green); font-weight: 600; }
+.today-box .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: tbPulse 1.6s ease-out infinite; }
+@keyframes tbPulse { 0% { box-shadow: 0 0 0 0 rgba(76,140,86,.5); } 100% { box-shadow: 0 0 0 7px rgba(76,140,86,0); } }
+.today-box.done .tb-time, .today-box.done .tb-name { color: var(--text-3); }
+.today-box.done .tb-tag { color: var(--green); }
+.today-box.cancel .tb-time, .today-box.cancel .tb-name { color: var(--text-3); text-decoration: line-through; }
+.today-box.cancel .tb-tag { color: var(--red); }
+.today-box.past .tb-tag { color: var(--orange); }
 .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
 [hidden] { display: none !important; }
 .kpi { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -641,6 +667,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
                 <button class="end-alert" id="endAlert" data-act="end-review" hidden></button>
             </div>
         </div>
+        <div class="today-strip card" id="todayStrip" hidden></div>
         <div class="kpi-grid" id="kpis"></div>
 
         <div class="section-head">
@@ -1608,8 +1635,53 @@ function renderEndAlert() {
     el.hidden = !n;
     if (n) el.innerHTML = `<i class="ph ph-hourglass-high"></i><span class="ea-long">Bu ay süreci biten ${n} hasta var</span><span class="ea-short">Bu ay biten ${n} hasta</span><i class="ph ph-caret-right"></i>`;
 }
+// ---- Bugün şeridi: günün görüşmeleri saat sırasıyla ----
+const DAYS_LONG = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+function renderToday() {
+    const el = document.getElementById('todayStrip');
+    if (!el) return;
+    const nowTs = Date.now(), tr = zoned(nowTs, TR_TZ), today = tr.date;
+    const list = patients.filter(p => p.status !== 'Takip Sonlandı' && p.weeklyDate === today && p.weeklyTime)
+        .map(p => ({ p, ts: trTs(today, p.weeklyTime) })).sort((a, b) => a.ts - b.ts);
+    el.hidden = !list.length;
+    if (!list.length) { el.innerHTML = ''; return; }
+    const DUR = 60 * 60e3;
+    const nowItem = list.find(x => x.p.weeklyOpStatus === 'Bekliyor' && x.ts <= nowTs && nowTs < x.ts + DUR);
+    const nextItem = list.find(x => x.p.weeklyOpStatus === 'Bekliyor' && x.ts > nowTs);
+    const done = list.filter(x => x.p.weeklyOpStatus === 'Tamamlandı').length, cancelled = list.filter(x => x.p.weeklyOpStatus === 'İptal').length;
+    const rel = ms => { const m = Math.round(ms / 60e3); return m < 60 ? `${m} dk sonra` : `${Math.floor(m / 60)} sa ${m % 60 ? (m % 60) + ' dk ' : ''}sonra`; };
+    const [y, mo, d] = today.split('-').map(Number);
+    const box = ({ p, ts }) => {
+        const st = p.weeklyOpStatus;
+        const cls = st === 'Tamamlandı' ? 'done' : st === 'İptal' ? 'cancel' : (nowItem && nowItem.p === p) ? 'now' : (nextItem && nextItem.p === p) ? 'next' : ts + DUR <= nowTs ? 'past' : '';
+        const tag = cls === 'done' ? '<i class="ph ph-check"></i>Tamamlandı' : cls === 'cancel' ? 'İptal' : cls === 'now' ? '<span class="pulse"></span>Şu an' : cls === 'next' ? `Sıradaki · ${rel(ts - nowTs)}` : cls === 'past' ? 'Durum girilmedi' : (p.commType === 'Yüz yüze' ? 'Yüz yüze' : 'Online');
+        return `<button class="today-box ${cls}" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}">
+            <span class="tb-time">${p.weeklyTime}</span>
+            <span class="tb-name">${esc(p.name)}</span>
+            <span class="tb-tag">${tag}</span>
+        </button>`;
+    };
+    const prevRow = el.querySelector('.today-row'), prevLeft = prevRow ? prevRow.scrollLeft : 0, userScrolled = prevRow && prevRow.dataset.user === '1';
+    el.innerHTML = `<div class="today-head"><strong>Bugün</strong><span>${d} ${MONTHS_LONG[mo - 1]} ${DAYS_LONG[new Date(y, mo - 1, d).getDay()]}</span><span class="today-count">${list.length} görüşme${done ? ` · ${done} tamamlandı` : ''}${cancelled ? ` · ${cancelled} iptal` : ''}</span></div>
+        <div class="today-row">${list.map(box).join('')}</div>`;
+    const row = el.querySelector('.today-row');
+    const edges = () => { row.classList.toggle('more-left', row.scrollLeft > 2); row.classList.toggle('more-right', row.scrollLeft + row.clientWidth < row.scrollWidth - 2); };
+    row.addEventListener('scroll', edges, { passive: true });
+    ['wheel', 'pointerdown', 'touchstart'].forEach(t => row.addEventListener(t, () => { row.dataset.user = '1'; }, { passive: true }));
+    if (userScrolled) { row.dataset.user = '1'; row.scrollLeft = prevLeft; edges(); return; }   // elle kaydırdıysa yerinde kalsın
+    // sıradaki ya da şu anki görüşme görünür olsun
+    const focus = row.querySelector('.today-box.now') || row.querySelector('.today-box.next');
+    if (focus) {
+        const left = focus.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+        if (left + focus.offsetWidth > row.clientWidth) row.scrollLeft = Math.max(0, left - 24);
+    }
+    edges();
+}
+window.addEventListener('resize', () => { const r = document.querySelector('.today-row'); if (r) r.dispatchEvent(new Event('scroll')); });
+
 function renderAll() {
     renderEndAlert();
+    renderToday();
     setTimeout(() => { checkMilestones(); celebrateWeekDone(); }, 0);
     updateBulkCount();
     renderKpis();
@@ -4076,7 +4148,7 @@ document.addEventListener('click', e => {
 document.addEventListener('DOMContentLoaded', () => {
     renderGreeting();
     renderSeasonLogo();
-    setInterval(() => { renderGreeting(); renderSeasonLogo(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
+    setInterval(() => { renderGreeting(); renderSeasonLogo(); renderToday(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
     setTimeout(checkBreakfast, 1500);
     setTimeout(pollInbox, 2500);
     document.addEventListener('visibilitychange', () => { setTimeout(checkBreakfast, 500); setTimeout(pollInbox, 800); });
