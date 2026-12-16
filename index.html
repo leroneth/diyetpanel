@@ -709,7 +709,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 // =====================================================================
 //  AYARLAR
 // =====================================================================
-const SHEETS_URL   = 'https://script.google.com/macros/s/AKfycbwzjSgN4zWmd02MUVBwchuoJ7ZMdt53dUCKhaChTQjjX2r0ZFiv7OnNLXbyjr9w6GxaHw/exec';
+const SHEETS_URL   = 'https://script.google.com/macros/s/AKfycbzqpZ7jkO3lRTlAl2Vagp-ViO_yAFyIGvd5OgNgq2kF99fVL5Y3ejT4mZD86WSOLKAU/exec';
 const CALENDAR_URL = 'https://script.google.com/macros/s/AKfycbzSECdToN66jmmJtJg4kXEd26SK-QCpFnzMDsMC3u7KtycA3qpNPyuWVTTWoRr1r-m3Ag/exec';
 const API_KEY_STORAGE = 'diyetApiKey';
 const sheetsUrl = () => (settings.sheetsUrl || '').trim() || SHEETS_URL;
@@ -2961,7 +2961,7 @@ async function syncFromSheets() {
     const done = setBusy(document.getElementById('btnSheets'), '<i class="ph ph-spinner ph-spin"></i>Çekiliyor…');
     try {
         const rows = await fetchJSON(sheetsUrl());
-        if (rows && rows.error === 'header') throw new Error(rows.message || 'Tablodaki başlıklar okunamadı.');
+        if (rows && !Array.isArray(rows) && rows.error && rows.error !== 'unauthorized') throw new Error(rows.message || 'Tablo okunamadı.');
         if (!Array.isArray(rows)) throw new Error('Sheets beklenmeyen bir yanıt döndürdü.');
         let added = 0, updated = 0, skipped = 0;
         const addedList = [], endedNow = [];
