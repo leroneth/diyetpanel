@@ -159,6 +159,43 @@ input, select, textarea { font: inherit; color: inherit; }
 .sprout-slot { height: 0; position: relative; }
 .sprout { position: absolute; left: var(--sprout-x, 21px); bottom: 6px; width: 30px; height: 34px; transform-origin: 50% 100%; cursor: default; }
 .sidebar.collapsed .sprout { left: 50%; margin-left: -15px; }
+.all-done-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; margin-left: 8px; border-radius: 6px; background: #FBF0D2; color: #8C6A12; font-size: 11.5px; font-weight: 600; vertical-align: middle; position: relative; top: -3px; }
+.logo { position: relative; }
+.logo[data-season="autumn"] i#logoLeaf { color: #D0822F; }
+#logoLeaf { position: relative; }
+.season-deco { position: absolute; right: -6px; top: -5px; font-size: 10px; line-height: 1; pointer-events: none; font-style: normal; }
+.logo[data-season="spring"] .season-deco { font-size: 9px; right: -5px; top: -4px; }
+.logo[data-season="winter"] .season-deco { color: #8FB0CC; }
+.sidebar.collapsed .season-deco { display: none; }
+.dizzy { position: fixed; font-size: 22px; line-height: 1; pointer-events: none; z-index: 5; }
+#petStack { position: fixed; right: 24px; bottom: 24px; z-index: 2500; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.corner-pet { pointer-events: auto; padding: 12px 8px 12px 14px; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-pop); width: 340px; }
+.cp-main { display: flex; align-items: center; gap: 12px; }
+.cp-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cp-replies { display: flex; gap: 8px; margin: 10px 6px 2px 48px; }
+.cp-r { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--text); display: inline-flex; align-items: center; gap: 6px; transition: background .15s; }
+.cp-r:hover { background: var(--sage-soft); }
+.cp-r.write { color: var(--text-2); font-weight: 500; margin-left: auto; }
+.cp-r:disabled { opacity: .5; }
+.cp-write { display: flex; gap: 6px; margin: 10px 0 2px 48px; }
+.cp-write[hidden], .cp-replies[hidden] { display: none; }
+.cp-write .input { flex: 1; height: 36px; font-size: 13.5px; }
+.corner-pet.answered .cp-text small { color: var(--green); font-weight: 500; }
+.corner-pet .cp-art { position: relative; width: 36px; height: 36px; display: flex; align-items: flex-end; justify-content: center; flex-shrink: 0; }
+.corner-pet.breakfast .cp-cup { font-size: 30px; }
+.corner-pet .cp-drop, .corner-pet .cp-cup { font-size: 28px; line-height: 1; display: block; }
+.corner-pet.water .cp-drop, .corner-pet.pinned .cp-drop { animation: cpBob 1.8s ease-in-out infinite; }
+.cp-steam { position: absolute; top: -10px; left: 50%; width: 22px; height: 16px; margin-left: -12px; }
+.cp-steam i { position: absolute; bottom: 0; width: 4px; height: 11px; border-radius: 50%; background: #D3CDC4; filter: blur(.7px); opacity: 0; animation: cpSteam 2.4s ease-out infinite; }
+.cp-steam i:nth-child(1) { left: 3px; }
+.cp-steam i:nth-child(2) { left: 10px; animation-delay: .7s; height: 14px; }
+.cp-steam i:nth-child(3) { left: 17px; animation-delay: 1.4s; }
+.cp-text { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
+.cp-text strong { font-weight: 600; }
+.cp-text small { font-size: 12px; color: var(--text-2); }
+@keyframes cpBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes cpSteam { 0% { opacity: 0; transform: translate(0, 4px) scale(.7, .6); } 25% { opacity: .95; transform: translate(-1.5px, 0) scale(.9, .9); } 55% { transform: translate(1.5px, -5px) scale(1, 1); } 80% { opacity: .5; } 100% { opacity: 0; transform: translate(-1px, -12px) scale(1.15, 1.1); } }
+@media (prefers-reduced-motion: reduce) { .corner-pet .cp-drop, .cp-steam i { animation: none; } .cp-steam i { opacity: .6; } }
 .egg-layer { position: fixed; inset: 0; pointer-events: none; z-index: 3000; overflow: hidden; }
 .egg-piece { position: absolute; top: 0; will-change: transform; line-height: 1; }
 .egg-confetti { width: 8px; height: 12px; border-radius: 2px; }
@@ -413,6 +450,8 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .modal.reader { width: min(760px, 100%); height: min(720px, calc(100vh - 48px)); }
 .modal.reader .modal-body { display: flex; flex-direction: column; height: 100%; padding: 26px 30px 22px; }
 .modal.reader [data-reader] { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.modal.bulk [data-bulk] { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.modal.bulk .modal-body { overflow: hidden; }
 .reader-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); flex-shrink: 0; }
 .modal .reader-title { font-size: 21px; font-weight: 600; line-height: 1.25; margin-top: 10px; padding: 0; overflow-wrap: anywhere; }
 .reader-text { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 20px 2px; font-size: 15px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -525,6 +564,11 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .ph-chip { height: 28px; padding: 0 9px; border-radius: 6px; background: var(--sage-soft); color: var(--sage-strong); font-size: 12px; font-weight: 600; }
 .ph-chip:hover { background: #DCE6DB; }
 .preview { background: var(--surface-2); border-radius: var(--r-sm); padding: 12px 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
+.app-sig { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-3); user-select: none; }
+.app-sig [data-sig-ver] { cursor: default; }
+.sig-love { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+.sig-love[hidden] { display: none; }
+.sig-heart { display: inline-block; }
 .settings-sec + .settings-sec { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
 .settings-sec h5 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
 
@@ -750,6 +794,7 @@ Turkey - {en_saat}
 if it's suitable for you {emoji}`
 };
 
+const APP_VERSION = '2.0';
 // Önceki sürümlerin varsayılanları: kaydedilmişse yenisine yükseltilir
 const OLD_DEFAULTS = {
     tr: [`{hitap} merhaba, nasılsınız? 🫶🏻
@@ -1237,7 +1282,7 @@ function askPackageStart(p) {
 function applyProgramChoice(p, choice, start) {
     if (choice === 'end') { p.status = 'Takip Sonlandı'; delete p.programAskAfter; }
     else if (choice === 'extend') { addPackage(p, start); }
-    else if (choice === 'later') { const d = new Date(); d.setDate(d.getDate() + 7); p.programAskAfter = toISODateLocal(d); }
+    // 'later': karar sonraya kalır, hasta uyarıda görünmeye devam eder
 }
 
 // =====================================================================
@@ -1539,12 +1584,13 @@ function renderEndAlert() {
     renderWeekSum();
     const el = document.getElementById('endAlert');
     if (!el) return;
-    const n = patients.filter(programAskNow).length;
+    const n = patients.filter(programDue).length;
     el.hidden = !n;
     if (n) el.innerHTML = `<i class="ph ph-hourglass-high"></i><span class="ea-long">${PROGRAM_MONTHS} aylık süreci dolan ${n} hasta var</span><span class="ea-short">Süresi dolan ${n} hasta</span><i class="ph ph-caret-right"></i>`;
 }
 function renderAll() {
     renderEndAlert();
+    setTimeout(() => { checkMilestones(); celebrateWeekDone(); }, 0);
     updateBulkCount();
     renderKpis();
     renderDB();
@@ -1582,7 +1628,7 @@ function renderKpis() {
     const done = active.filter(p => p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi').length;
     const planned = active.filter(p => p.weeklyDate || p.weeklyOpStatus !== 'Bekliyor').length;
     const tiles = [
-        ['✅', 't-green', 'Bu hafta tamamlanan', `${kv(done)}${planned ? `<small>/ ${planned}</small>` : ''}`],
+        ['✅', 't-green', 'Bu hafta tamamlanan', `${kv(done)}${planned ? `<small>/ ${planned}</small>` : ''}${weekAllDone() ? '<span class="all-done-tag">Hepsi bitti!</span>' : ''}`],
         [EGG.woman[eggWoman % EGG.woman.length], 't-blue', 'Aktif hasta', kv(active.length)],
         ['💻', 't-sage', 'Online', kv(active.filter(p => p.commType === 'Online').length)],
         ['🤝', 't-orange', 'Yüz yüze', kv(active.filter(p => p.commType === 'Yüz yüze').length)],
@@ -1900,6 +1946,7 @@ function renderDrawer() {
     if (rn) rn.addEventListener('input', () => { rn.style.height = 'auto'; rn.style.height = Math.min(rn.scrollHeight + 2, 320) + 'px'; });
     initDrawerPickers(p);
     if (d.animate) { d.animate = false; drawerEntrance(body); }
+    checkPatientSuccess(p);
 }
 function drawerEntrance(body) {
     if (reducedMotion()) return;
@@ -2172,9 +2219,13 @@ function renderStats() {
     const weeks = [];
     for (let i = 11; i >= 0; i--) { const dt = new Date(); dt.setDate(dt.getDate() - i * 7); weeks.push(weekStart(toISODateLocal(dt))); }
     const byWeek = weeks.map(w => ({ w, done: ev.filter(e => e.type === 'completed' && weekStart(e.date) === w).length, cancel: ev.filter(e => e.type === 'cancelled' && weekStart(e.date) === w).length }));
-    const last8 = byWeek.slice(-8);
+    // Tamamlanan görüşmeler yeni panelle kaydedilmeye başladı; eski panelden yalnızca iptaller geldi.
+    // Oran ve ortalama, iki kaydın da tutulduğu haftalardan hesaplanır.
+    const firstDone = ev.filter(e => e.type === 'completed').map(e => weekStart(e.date)).sort()[0] || thisWeek;
+    const last8 = byWeek.slice(-8).filter(x => x.w >= firstDone);
     const d8 = last8.reduce((s, x) => s + x.done, 0), c8 = last8.reduce((s, x) => s + x.cancel, 0);
-    const hasCompletedHistory = history.some(h => h.type === 'completed');
+    const spanLabel = last8.length >= 8 ? 'son 8 hafta' : last8.length <= 1 ? 'bu hafta' : `son ${last8.length} hafta`;
+    const partialChart = firstDone > weeks[0];
     // 6 aylık süreç bitişleri
     const prog = patients.filter(inProgram).map(p => ({ p, end: programEndOf(p) }));
     const today = todayISO(), ym = iso => iso.slice(0, 7);
@@ -2211,8 +2262,8 @@ function renderStats() {
     const tiles = `
     <div class="stats-grid">
         <div class="stat-tile"><div class="label">Görüşme tamamlanma (bu hafta)</div><div class="value">${planned.length ? fmtPct(doneNow / planned.length * 100) : '—'}</div><div class="foot">${doneNow} / ${planned.length} planlı görüşme</div></div>
-        <div class="stat-tile"><div class="label">İptal oranı (son 8 hafta)</div><div class="value">${d8 + c8 ? fmtPct(c8 / (d8 + c8) * 100) : '—'}</div><div class="foot">${c8} iptal, ${d8} tamamlanan</div></div>
-        <div class="stat-tile"><div class="label">Haftada ortalama tamamlanan</div><div class="value">${fmtNum(d8 / Math.max(1, last8.filter(x => x.done || x.cancel).length || 1))}</div><div class="foot">Son 8 haftada, kaydı olan haftalar</div></div>
+        <div class="stat-tile"><div class="label">İptal oranı (${spanLabel})</div><div class="value">${d8 + c8 ? fmtPct(c8 / (d8 + c8) * 100) : '—'}</div><div class="foot">${c8} iptal, ${d8} tamamlanan</div></div>
+        <div class="stat-tile"><div class="label">Haftada ortalama tamamlanan</div><div class="value">${fmtNum(d8 / Math.max(1, last8.filter(x => x.done || x.cancel).length))}</div><div class="foot">${last8.length >= 8 ? 'Son 8 haftada, kaydı olan haftalar' : `${weekRangeLabel(firstDone)} haftasından beri`}</div></div>
         <div class="stat-tile"><div class="label">Bu ay süreci biten</div><div class="value">${endThisMonth.length}<small>kişi</small></div><div class="foot">${overdue.length ? `<span style="color:var(--orange)">${overdue.length} kişinin süresi dolmuş, takibi açık</span>` : `${MONTHS_LONG[new Date().getMonth()]} ayında`}</div></div>
     </div>`;
 
@@ -2244,7 +2295,7 @@ function renderStats() {
             <div class="legend"><span><i style="background:var(--series-1)"></i>Tamamlanan</span><span><i style="background:var(--series-2)"></i>İptal</span></div>
         </div>
         <div class="chart"><svg viewBox="0 0 ${W} ${H}">${grid}${bars}</svg></div>
-        ${hasCompletedHistory ? '' : `<div class="note-line"><i class="ph ph-info"></i>Tamamlanan görüşmeler bu sürümden itibaren hafta kapatıldıkça kaydediliyor; grafik zamanla dolacak.</div>`}
+        ${partialChart ? `<div class="note-line"><i class="ph ph-info"></i>Tamamlanan görüşmeler ${weekRangeLabel(firstDone)} haftasından beri kaydediliyor; önceki haftalarda yalnızca iptaller var.</div>` : ''}
     </div>`;
 
     // Dağılımlar
@@ -2712,7 +2763,8 @@ function openSettings() {
                 </div>
                 <p class="sub">${localStorage.getItem(API_KEY_STORAGE) ? 'Bu tarayıcıda kayıtlı bir erişim anahtarı var.' : 'Bu tarayıcıda kayıtlı erişim anahtarı yok. Gerekirse ilk senkronda sorulur.'}</p>
                 ${localStorage.getItem(API_KEY_STORAGE) ? `<div style="margin-top:10px"><button class="btn secondary small" data-clear-key><i class="ph ph-key"></i>Kayıtlı anahtarı sil</button></div>` : ''}
-            </div>`,
+            </div>
+            <div class="app-sig"><span data-sig-ver>DiyetPanel · sürüm ${APP_VERSION}</span><span class="sig-love" data-sig-love hidden>Oytun tarafından <span class="sig-heart">🩷</span> ile yapıldı</span></div>`,
         actions: [{ label: 'Vazgeç', kind: 'secondary', value: false }, { label: 'Kaydet', kind: 'primary', value: true, onClick: (l) => {
             draft[cur] = l.querySelector('[data-tpl]').value; settings.templates = { ...draft };
             let bad = false;
@@ -2768,8 +2820,8 @@ function reviewProgramEnds(list) {
         <div class="seg">${opts.map(([k, l]) => `<button class="${choice[p.id] === k ? 'active' : ''}" data-pid="${p.id}" data-pc="${k}">${l}</button>`).join('')}</div></div>`).join('');
     return openModal({
         title: `${PROGRAM_MONTHS} aylık süreci dolan hastalar`, icon: 'ph-hourglass-high', tone: 't-orange', wide: true,
-        html: `<p class="modal-text">Bu hastaların ilk görüşmesinin üzerinden ${PROGRAM_MONTHS} ay geçti. Takibi sonlandırmak ister misiniz? Seçim yapmadıklarınız bir hafta sonra tekrar sorulur.</p><div class="review-list" data-prows>${rows()}</div>`,
-        actions: [{ label: 'Sonra sor', kind: 'secondary', value: 'later', onClick: () => { list.forEach(p => applyProgramChoice(p, 'later')); saveData(false); renderEndAlert(); } }, { label: 'Kaydet', kind: 'primary', value: 'saved', onClick: () => {
+        html: `<p class="modal-text">Bu hastaların ilk görüşmesinin üzerinden ${PROGRAM_MONTHS} ay geçti. Takibi sonlandırmak ister misiniz? "Sonra sor" dediklerinizin uyarısı ana sayfada durmaya devam eder.</p><div class="review-list" data-prows>${rows()}</div>`,
+        actions: [{ label: 'Kapat', kind: 'secondary', value: 'later' }, { label: 'Kaydet', kind: 'primary', value: 'saved', onClick: () => {
             list.forEach(p => applyProgramChoice(p, choice[p.id] || 'later', starts[p.id]));
             saveData(false); renderAll(); if (state.drawer.id) renderDrawer();
             const n = Object.values(choice).filter(v => v === 'end').length;
@@ -3322,7 +3374,7 @@ document.addEventListener('click', e => {
         case 'copy-week': copyLastWeek(); break;
         case 'confirm-appt': confirmAppointment(id, el); break;
         case 'dismiss-weeksum': if (settings.weekSum) { settings.weekSum.dismissed = true; saveData(false); renderWeekSum(); } break;
-        case 'end-review': { const due = patients.filter(programAskNow); if (due.length) reviewProgramEnds(due); break; }
+        case 'end-review': { const due = patients.filter(programDue); if (due.length) reviewProgramEnds(due); break; }
         case 'pkg-add': {
             const p = patientById(state.drawer.id);
             if (!p) break;
@@ -3546,6 +3598,7 @@ const EGG = {
     globe: ['🌍', '🌎', '🌏'],
     confetti: ['#7A9A7E', '#E9A15B', '#E58FA8', '#6E9BD1', '#D9B64E', '#A98BD6'],
     hearts: ['🩷', '💗', '💕', '💖', '🩷'],
+    flowers: ['🌸', '🌼', '🌷', '🌺', '🌿', '🍃', '🌸'],
     NAME: 'oytun',
     BIRTHDAY: '07-14', ANNIVERSARY: '11-08'
 };
@@ -3555,7 +3608,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const anim = (el, frames, opts) => (el && el.animate && !reducedMotion()) ? el.animate(frames, opts) : null;
 
 // Yukarıdan bir şeyler yağdır (kalp, konfeti)
-function eggRain({ chars = null, count = 28, colors = EGG.confetti, duration = [2600, 4200] } = {}) {
+function eggRain({ chars = null, count = 28, colors = EGG.confetti, duration = [2600, 4200], color = '' } = {}) {
     if (reducedMotion()) return;
     const layer = document.createElement('div');
     layer.className = 'egg-layer';
@@ -3565,7 +3618,7 @@ function eggRain({ chars = null, count = 28, colors = EGG.confetti, duration = [
     for (let i = 0; i < count; i++) {
         const el = document.createElement('span');
         el.className = 'egg-piece' + (chars ? '' : ' egg-confetti');
-        if (chars) { el.textContent = chars[Math.floor(Math.random() * chars.length)]; el.style.fontSize = rnd(16, 30).toFixed(0) + 'px'; }
+        if (chars) { el.textContent = chars[Math.floor(Math.random() * chars.length)]; el.style.fontSize = rnd(16, 30).toFixed(0) + 'px'; if (color) el.style.color = color; }
         else el.style.background = colors[Math.floor(Math.random() * colors.length)];
         el.style.left = rnd(2, 96).toFixed(1) + 'vw';
         layer.appendChild(el);
@@ -3702,40 +3755,274 @@ function renderGreeting() {
     let html = 'Verilerinize göre anlık özet';
     if (sp === 'birthday') html = '<span class="egg-emoji">🎂</span>İyi ki doğdun!';
     else if (sp === 'anniversary') html = 'Nice birlikte yıllara, seni seviyorum<span class="egg-emoji egg-after">🩷</span>';
+    else if (isNewYear()) html = '<span class="egg-emoji">🎆</span>Mutlu yıllar!';
     else if (h >= 23 || h < 5) html = '<span class="egg-emoji">🌙</span>Geç oldu, yarın devam?';
     else if (d.getDay() === 1 && h >= 5 && h < 12) html = '<span class="egg-emoji">☕</span>Günaydın, yeni hafta başlıyor';
     if (sub.innerHTML !== html) sub.innerHTML = html;
 }
 function celebrateSpecialDay() {
-    const sp = specialDay();
+    const sp = specialDay() || (isNewYear() ? 'newyear' : null);
     if (!sp) return;
     const key = 'diyetEggSeen', today = todayISO();
     if (localStorage.getItem(key) === today) return;   // günde bir kez
     localStorage.setItem(key, today);
     if (sp === 'birthday') { eggRain({ count: 60 }); setTimeout(() => eggRain({ chars: ['🎂', '🎈', '🎉'], count: 14 }), 600); }
+    else if (sp === 'newyear') { eggRain({ count: 64 }); setTimeout(() => eggRain({ chars: ['🎆', '🎇', '✨'], count: 14 }), 600); }
     else eggRain({ chars: EGG.hearts, count: 36 });
+}
+
+// ---- Köşe kartı: su ve mola hatırlatmaları, aramadaki fincan ----
+function petStack() {
+    let st = document.getElementById('petStack');
+    if (!st) { st = document.createElement('div'); st.id = 'petStack'; document.body.appendChild(st); }
+    return st;
+}
+const PET_ART = { water: '💧', cup: '☕', breakfast: '🍳', think: '🫶', hearts: '🩷', flowers: '🌸', text: '💌' };
+// replies: [{ label, value }] → cevap düğmeleri; onReply(text) gönderir
+function cornerPet({ kind, text, sub = '', life = 60000, pinned = false, replies = null, onReply = null }) {
+    const stack = petStack();
+    if (!pinned) stack.querySelectorAll('.corner-pet:not(.pinned)').forEach(x => x.remove());   // otomatik kartlar birbirinin yerine geçer
+    const el = document.createElement('div');
+    el.className = 'corner-pet ' + kind + (pinned ? ' pinned' : '');
+    const steamy = e => `<span class="cp-art"><span class="cp-steam"><i></i><i></i><i></i></span><span class="cp-cup">${e}</span></span>`;
+    const art = kind === 'cup' || kind === 'breakfast' ? steamy(PET_ART[kind]) : `<span class="cp-art"><span class="cp-drop">${PET_ART[kind] || '💌'}</span></span>`;
+    el.innerHTML = `<div class="cp-main">${art}<span class="cp-text"><strong></strong>${sub ? '<small></small>' : ''}</span><button class="icon-btn" data-cp-close title="Kapat"><i class="ph ph-x"></i></button></div>
+        ${replies ? `<div class="cp-replies">${replies.map((r, i) => `<button class="cp-r" data-cp-r="${i}">${esc(r.label)}</button>`).join('')}<button class="cp-r write" data-cp-write><i class="ph ph-pencil-simple"></i>Yaz</button></div>
+        <div class="cp-write" hidden><input class="input" maxlength="300" placeholder="Cevabını yaz…"><button class="icon-btn" data-cp-send title="Gönder"><i class="ph ph-paper-plane-right"></i></button></div>` : ''}`;
+    el.querySelector('.cp-text strong').textContent = text;
+    if (sub) el.querySelector('.cp-text small').textContent = sub;
+    stack.appendChild(el);
+    anim(el, [{ opacity: 0, transform: 'translateY(16px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.7,.3,1)' });
+    const close = () => { if (!el.isConnected) return; const a = anim(el, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 250, fill: 'forwards' }); if (a) a.onfinish = () => el.remove(); else el.remove(); };
+    el.querySelector('[data-cp-close]').addEventListener('click', close);
+    if (replies) {
+        const send = async t => {
+            t = String(t || '').trim();
+            if (!t) return;
+            el.querySelectorAll('button, input').forEach(b => b.disabled = true);
+            try {
+                await onReply(t);
+                el.querySelector('.cp-replies').hidden = true; el.querySelector('.cp-write').hidden = true;
+                let sm = el.querySelector('.cp-text small');
+                if (!sm) { sm = document.createElement('small'); el.querySelector('.cp-text').appendChild(sm); }
+                sm.textContent = 'Cevabın gönderildi ✓';
+                el.classList.add('answered');
+                setTimeout(close, 1400);
+            } catch (err) {
+                console.warn('Cevap gönderilemedi', err);
+                toast('Cevap gönderilemedi, internet bağlantısını kontrol edin', 'error', 4000);
+                el.querySelectorAll('button, input').forEach(b => b.disabled = false);
+            }
+        };
+        el.querySelectorAll('[data-cp-r]').forEach(b => b.addEventListener('click', () => send(replies[+b.dataset.cpR].value)));
+        el.querySelector('[data-cp-write]').addEventListener('click', () => { el.querySelector('.cp-replies').hidden = true; const w = el.querySelector('.cp-write'); w.hidden = false; w.querySelector('input').focus(); });
+        const inp = el.querySelector('.cp-write input');
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(inp.value); if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+        el.querySelector('[data-cp-send]').addEventListener('click', () => send(inp.value));
+    }
+    if (life && isFinite(life)) setTimeout(close, life);
+    return el;
+}
+// Panel açık ve görünür kaldıkça dakikalar sayılır: 2, 4, 6. saatte su; 3, 5, 7. saatte mola
+function tickUsage() {
+    if (document.visibilityState !== 'visible') return;
+    let u; try { u = JSON.parse(localStorage.getItem('diyetUse') || '{}'); } catch (e) { u = {}; }
+    const today = todayISO();
+    if (u.date !== today) u = { date: today, min: 0 };
+    u.min++;
+    try { localStorage.setItem('diyetUse', JSON.stringify(u)); } catch (e) {}
+    if (u.min >= 120 && u.min % 120 === 0) cornerPet({ kind: 'water', text: 'Su içmeyi unutma', sub: `${u.min / 60} saattir paneldesin` });
+    else if (u.min >= 180 && u.min % 120 === 60) cornerPet({ kind: 'cup', text: 'Biraz mola?', sub: 'Kalk, biraz yürü, gözlerini dinlendir' });
+}
+
+// ---- Oytun'dan gelenler: telefondaki gönderme sayfası → Sheets script'i → panel ----
+const FROM_NAME = 'Oytun';
+const INBOX_KIND = {
+    water:     { kind: 'water', text: 'Su içmeyi unutma 💧', sub: `${FROM_NAME} hatırlatıyor`, replies: [['İçtim 💧', 'İçtim 💧']] },
+    mola:      { kind: 'cup', text: 'Biraz mola ver ☕', sub: `${FROM_NAME}'dan`, replies: [['Tamam', 'Tamam'], ['Şimdi olmaz', 'Şimdi olmaz']] },
+    breakfast: { kind: 'breakfast', text: 'Kahvaltı ettin mi? 😡', sub: `${FROM_NAME} soruyor`, replies: [['Evet', 'Evet'], ['Hayır', 'Hayır']] },
+    think:     { kind: 'think', text: `${FROM_NAME} seni düşünüyor 🫶`, sub: '', replies: [['🩷', '🩷']] },
+    hearts:    { rainOnly: true, rain: () => eggRain({ chars: EGG.hearts, count: 40 }) },     // kart yok, sadece yağmur
+    flowers:   { rainOnly: true, rain: () => eggRain({ chars: EGG.flowers, count: 42 }) },
+    text:      { kind: 'text', text: '', sub: '', replies: [['Evet', 'Evet'], ['Hayır', 'Hayır']] }
+};
+async function sendReply(id, text, ref = '') {
+    const res = await fetchJSON(sheetsUrl() + '?action=reply&id=' + encodeURIComponent(id) + '&text=' + encodeURIComponent(text) + (ref ? '&ref=' + encodeURIComponent(ref) : ''), false, false);
+    if (!res || res.error) throw new Error((res && (res.message || res.error)) || 'Beklenmeyen yanıt');
+}
+function showIncoming(m) {
+    const k = INBOX_KIND[m.type];
+    if (!k) return;
+    const at = new Date(m.at), t = `${pad2(at.getHours())}:${pad2(at.getMinutes())}`;
+    if (k.rain) k.rain();
+    if (k.rainOnly) return;
+    cornerPet({ kind: k.kind, text: m.type === 'text' ? m.text : k.text, sub: m.type === 'text' ? `${FROM_NAME} · ${t}` : (k.sub ? `${k.sub} · ${t}` : t),
+        pinned: true, life: Infinity, replies: k.replies.map(([label, value]) => ({ label, value })), onReply: txt => sendReply(m.id, txt) });
+}
+let inboxBusy = false;
+async function pollInbox() {
+    if (inboxBusy || document.visibilityState !== 'visible' || !localStorage.getItem(API_KEY_STORAGE)) return;
+    inboxBusy = true;
+    try {
+        const res = await fetchJSON(sheetsUrl() + '?action=inbox', false, false);
+        if (res && Array.isArray(res.messages)) res.messages.forEach((m, i) => setTimeout(() => showIncoming(m), i * 400));
+    } catch (err) { /* sessiz: bağlantı yoksa bir sonraki dakikada tekrar denenir */ }
+    finally { inboxBusy = false; }
+}
+
+// Her gün 12:00'de (panel 12–14 arası açıksa bir kez): kahvaltı sorusu
+function checkBreakfast() {
+    if (document.visibilityState !== 'visible') return;
+    const h = new Date().getHours(), today = todayISO();
+    if (h < 12 || h >= 14 || localStorage.getItem('diyetBreakfast') === today) return;
+    localStorage.setItem('diyetBreakfast', today);
+    cornerPet({ kind: 'breakfast', text: 'Kahvaltı ettin mi? 😡', sub: 'Diyetisyen de olsa öğün atlanmaz', life: 180000,
+        replies: [{ label: 'Evet', value: 'Evet' }, { label: 'Hayır', value: 'Hayır' }],
+        onReply: t => sendReply('auto-breakfast', t, 'Kahvaltı ettin mi? (12:00)') });
+}
+
+// ---- Mevsimlik logo ve günlük hava ----
+function season() { const m = new Date().getMonth(); return m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn'; }
+function renderSeasonLogo() {
+    const leaf = document.getElementById('logoLeaf');
+    if (!leaf) return;
+    const sn = season(), logo = leaf.parentElement;
+    logo.dataset.season = sn;
+    let deco = logo.querySelector('.season-deco');
+    const want = sn === 'winter' ? '❄' : sn === 'spring' ? '🌸' : '';
+    if (!want) { if (deco) deco.remove(); return; }
+    if (!deco) { deco = document.createElement('span'); deco.className = 'season-deco'; leaf.appendChild(deco); }
+    deco.textContent = want;
+}
+function isNewYear() { const d = new Date(); return (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1); }
+function dailyWeather() {
+    const key = 'diyetSnowSeen', today = todayISO();
+    if (new Date().getMonth() !== 11 || specialDay() || isNewYear() || localStorage.getItem(key) === today) return;
+    localStorage.setItem(key, today);
+    eggRain({ chars: ['❄', '❅', '❆'], count: 30, color: '#A9BFD3', duration: [4200, 6400] });
+}
+
+// ---- 3) Haftanın bütün görüşmeleri bitti ----
+function weekAllDone() {
+    const planned = patients.filter(p => p.status === 'Aktif' && (p.weeklyDate || p.weeklyOpStatus !== 'Bekliyor'));
+    const done = planned.filter(p => p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi');
+    return planned.length > 0 && done.length > 0 && planned.every(p => p.weeklyOpStatus === 'İptal' || (p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi'));
+}
+function celebrateWeekDone() {
+    if (state.view !== 'dashboard' || !weekAllDone()) return;
+    const wk = weekStart(zoned(Date.now(), TR_TZ).date);
+    if (localStorage.getItem('diyetWeekDone') === wk) return;
+    localStorage.setItem('diyetWeekDone', wk);
+    const tile = document.querySelector('#kpis .kpi');
+    if (tile) anim(tile, [{ boxShadow: '0 0 0 0 rgba(217,170,60,0)' }, { boxShadow: '0 0 0 3px rgba(217,170,60,.85), 0 0 26px 4px rgba(217,170,60,.45)', offset: .35 }, { boxShadow: '0 0 0 0 rgba(217,170,60,0)' }], { duration: 1800, easing: 'ease-out' });
+    eggRain({ count: 22, colors: ['#D9AA3C', '#E9C46A', '#F2D98B', '#7A9A7E'], duration: [2600, 3800] });
+}
+
+// ---- 4) Dönüm noktaları ----
+const MILESTONES = { visits: [100, 250, 500, 1000, 2000], patients: [50, 100, 200, 300, 500] };
+function checkMilestones() {
+    const visits = allEvents().filter(e => e.type === 'completed').length, pcount = patients.length;
+    const reached = [...MILESTONES.visits.filter(n => visits >= n).map(n => 'v' + n), ...MILESTONES.patients.filter(n => pcount >= n).map(n => 'p' + n)];
+    if (!Array.isArray(settings.milestones)) { settings.milestones = reached; saveData(false); return; }   // ilk açılışta geçmiştekiler sessizce sayılır
+    const fresh = reached.filter(k => !settings.milestones.includes(k));
+    if (!fresh.length) return;
+    settings.milestones = [...settings.milestones, ...fresh];
+    saveData(false);
+    const k = fresh[fresh.length - 1], n = +k.slice(1);
+    setTimeout(() => {
+        eggRain({ count: 40 });
+        toast(k[0] === 'v' ? `🎉 ${n}. görüşme tamamlandı!` : `🎉 ${n}. hasta! Liste büyüyor`, 'ok', 5000);
+    }, 500);
+}
+
+// ---- 5) Hasta başarısı: ilk ölçüme göre %5 / %10 kilo ----
+function weightLossPct(p) {
+    const ms = (p.measurements || []).filter(m => m.values && +m.values.kilo > 0).sort((a, b) => a.date.localeCompare(b.date));
+    if (ms.length < 2) return 0;
+    const a = +ms[0].values.kilo, b = +ms[ms.length - 1].values.kilo;
+    return (a - b) / a * 100;
+}
+function checkPatientSuccess(p) {
+    if (!p) return;
+    const pct = weightLossPct(p), got = p.celebrated || [];
+    const hit = [10, 5].find(t => pct >= t && !got.includes(t));
+    if (!hit) return;
+    p.celebrated = [...new Set([...got, ...[5, 10].filter(t => pct >= t)])];
+    saveData(false);
+    setTimeout(() => {
+        eggRain({ count: 34, colors: ['#7A9A7E', '#A7C4A0', '#E9A15B', '#E58FA8'] });
+        toast(`🎉 ${firstName(p)} ilk ölçümden bu yana %${fmtNum(Math.floor(pct * 10) / 10)} kilo verdi`, 'ok', 5000);
+    }, 450);
+}
+
+// ---- 9) Başı dönen menü ----
+let toggleClicks = [];
+function sidebarDizzy(btn) {
+    const now = Date.now();
+    toggleClicks = toggleClicks.filter(t => now - t < 4000).concat(now);
+    if (toggleClicks.length < 10) return;
+    toggleClicks = [];
+    const sb = document.getElementById('sidebar');
+    anim(sb, [0, -7, 6, -5, 4, -2, 0].map(x => ({ transform: `translateX(${x}px) rotate(${x * 0.15}deg)` })), { duration: 700, easing: 'ease-out' });
+    const d = document.createElement('span');
+    d.className = 'dizzy';
+    d.textContent = '😵‍💫';
+    d.style.opacity = '0';
+    document.body.appendChild(d);
+    setTimeout(() => {   // menü daralma/genişleme geçişi bitince düğmenin altına
+        const r = btn.getBoundingClientRect();
+        d.style.left = (r.left + r.width / 2 - d.offsetWidth / 2) + 'px';
+        d.style.top = (r.bottom + 6) + 'px';
+        d.style.opacity = '';
+        anim(d, [{ opacity: 0, transform: 'scale(.4) rotate(0)' }, { opacity: 1, transform: 'scale(1.1) rotate(-20deg)', offset: .3 }, { opacity: 1, transform: 'scale(1) rotate(20deg)', offset: .7 }, { opacity: 0, transform: 'scale(.9) rotate(0)' }], { duration: 2200, easing: 'ease-in-out', fill: 'forwards' });
+    }, 450);
+    setTimeout(() => d.remove(), 2750);
 }
 
 // Arama kutusuna onun adı yazılınca kalpler
 let lastHeartSearch = '';
+const SEARCH_EGGS = [
+    { word: 'oytun', chars: EGG.hearts, count: 34 },
+    { word: 'doga', chars: EGG.flowers, count: 38 }
+];
 function searchEgg(value) {
-    const hit = fold(value).trim() === EGG.NAME || fold(value).trim().startsWith(EGG.NAME + ' ');
-    if (hit && lastHeartSearch !== 'hit') eggRain({ chars: EGG.hearts, count: 34 });
-    lastHeartSearch = hit ? 'hit' : '';
+    const v = fold(value).trim();
+    const egg = SEARCH_EGGS.find(e => v === e.word || v.startsWith(e.word + ' '));
+    const cup = ['mola', 'kahve', 'cay'].find(w => v === w);
+    if (egg && lastHeartSearch !== egg.word) eggRain({ chars: egg.chars, count: egg.count });
+    if (cup && lastHeartSearch !== cup) cornerPet({ kind: 'cup', text: v === 'mola' ? 'Mola zamanı' : v === 'kahve' ? 'Kahve molası' : 'Çay molası', sub: 'Bir dakikalığına her şey bekleyebilir' });
+    lastHeartSearch = egg ? egg.word : cup || '';
 }
 
 document.addEventListener('click', e => {
     if (e.target.closest('#logoLeaf')) return leafClick();
     const k = e.target.closest('[data-egg]');
     if (k) return kpiEgg(k);
+    if (e.target.closest('[data-sig-ver]')) {
+        const v = e.target.closest('[data-sig-ver]');
+        v._c = (v._c || []).filter(t => Date.now() - t < 3000).concat(Date.now());
+        const love = v.parentElement.querySelector('[data-sig-love]');
+        if (v._c.length >= 5 && love.hidden) {
+            love.hidden = false;
+            anim(love, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' });
+            anim(love.querySelector('.sig-heart'), [{ transform: 'scale(1)' }, { transform: 'scale(1.5)', offset: .3 }, { transform: 'scale(1)', offset: .55 }, { transform: 'scale(1.3)', offset: .75 }, { transform: 'scale(1)' }], { duration: 900, delay: 300 });
+        }
+        return;
+    }
+    if (e.target.closest('[data-act="toggle-sidebar"]')) sidebarDizzy(e.target.closest('[data-act="toggle-sidebar"]'));
     const sp = e.target.closest('[data-egg-sprout]');
     if (sp) anim(sp, [{ transform: 'rotate(0)' }, { transform: 'rotate(-10deg)', offset: .3 }, { transform: 'rotate(7deg)', offset: .65 }, { transform: 'rotate(0)' }], { duration: 600 });
 });
 
 document.addEventListener('DOMContentLoaded', () => {
     renderGreeting();
-    setInterval(renderGreeting, 60000);
+    renderSeasonLogo();
+    setInterval(() => { renderGreeting(); renderSeasonLogo(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
+    setTimeout(checkBreakfast, 1500);
+    setTimeout(pollInbox, 2500);
+    document.addEventListener('visibilitychange', () => { setTimeout(checkBreakfast, 500); setTimeout(pollInbox, 800); });
     setTimeout(celebrateSpecialDay, 700);
+    setTimeout(dailyWeather, 900);
     setTimeout(async () => {
         const unsure = patients.filter(needsGroupReview);
         if (unsure.length && !sessionStorage.getItem('diyetGroupReviewLater')) {
