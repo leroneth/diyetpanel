@@ -242,6 +242,24 @@ tr.is-inactive td, tr.is-inactive .name-link { color: var(--text-3); }
 .empty { text-align: center; color: var(--text-3); padding: 36px 18px; white-space: normal; }
 .empty i { display: block; font-size: 28px; margin-bottom: 8px; color: #B9C1B9; }
 
+.name-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.flag-btn { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 14px; flex-shrink: 0; opacity: 0; transition: opacity .15s, background .15s, color .15s; }
+tr:hover .flag-btn, .flag-btn:focus-visible { opacity: 1; }
+.flag-btn:hover { background: var(--surface-2); color: var(--red); }
+.flag-btn.on { opacity: 1; color: var(--red); }
+.ext-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; background: var(--orange-bg); color: var(--orange); font-size: 11px; font-weight: 600; }
+.drawer-title .meta .ext-tag { height: 22px; padding: 0 8px; font-size: 12px; }
+.drawer-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.flag-toggle.on { color: var(--red); }
+.flag-toggle.on:hover { background: var(--red-bg); }
+.flag-card { box-shadow: inset 0 0 0 1.5px #F2C4C0; }
+#dGroupPrompt:empty { display: none; }
+.flag-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; min-height: 30px; }
+.flag-head i { color: var(--red); font-size: 18px; }
+.flag-head strong { font-size: 14px; font-weight: 600; }
+.flag-head span { font-size: 12px; color: var(--text-3); }
+.flag-head .btn { margin-left: auto; }
+.chip .chip-flag { color: var(--red); font-size: 13px; }
 .name-link { font-weight: 600; font-size: 14px; text-align: left; color: var(--text); border-radius: 4px; transition: color .15s; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 .meta { max-width: 320px; }
 .name-link:hover { color: var(--sage-strong); text-decoration: underline; text-underline-offset: 3px; }
@@ -1253,7 +1271,9 @@ function addMonthsISO(iso, n) {
     return toISODateLocal(new Date(y, m - 1 + n, Math.min(d, last)));
 }
 // Süresi doldu mu? Yalnızca Aktif hastalar için sorulur (beklemede/tatilde olanlar Aktif'e dönünce)
-const programDue = p => p.status === 'Aktif' && !!normalizeDate(p.firstDate) && programEndOf(p) <= todayISO();
+// Uyarı yalnızca süreci (ya da paketi) BU AY biten aktif hastalar için: çok önce bitip devam edenler sorulmaz
+const programDue = p => p.status === 'Aktif' && !!normalizeDate(p.firstDate) && programEndOf(p).slice(0, 7) === todayISO().slice(0, 7);
+const endWord = p => programEndOf(p) <= todayISO() ? 'bitti' : 'bitiyor';
 const programAskNow = p => programDue(p) && (!p.programAskAfter || p.programAskAfter <= todayISO());
 function addPackage(p, start) {
     p.packages = [...(p.packages || []), { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), start, end: addMonthsISO(start, 1) }];
@@ -1358,7 +1378,7 @@ let settings = normalizeSettings(loadObj('diyetSettings'));
 const state = {
     view: 'dashboard',
     sort: { db: { field: 'name', dir: 'asc' }, weekly: { field: 'name', dir: 'asc' }, cancel: { field: 'date', dir: 'desc' } },
-    db: { q: '', status: 'all', comm: 'all' },
+    db: { q: '', status: 'all', comm: 'all', flag: false, ext: false },
     weekly: { q: '', filter: 'all' },
     cancel: { q: '' },
     drawer: { id: null, tab: 'genel', recType: 'completed', editMeasure: null },
@@ -1586,7 +1606,7 @@ function renderEndAlert() {
     if (!el) return;
     const n = patients.filter(programDue).length;
     el.hidden = !n;
-    if (n) el.innerHTML = `<i class="ph ph-hourglass-high"></i><span class="ea-long">${PROGRAM_MONTHS} aylık süreci dolan ${n} hasta var</span><span class="ea-short">Süresi dolan ${n} hasta</span><i class="ph ph-caret-right"></i>`;
+    if (n) el.innerHTML = `<i class="ph ph-hourglass-high"></i><span class="ea-long">Bu ay süreci biten ${n} hasta var</span><span class="ea-short">Bu ay biten ${n} hasta</span><i class="ph ph-caret-right"></i>`;
 }
 function renderAll() {
     renderEndAlert();
@@ -1647,8 +1667,23 @@ function renderKpis() {
     if (kpiCountT0 && performance.now() - kpiCountT0 < 1100) countUp(document.getElementById('kpis'), kpiCountT0);
 }
 
+// Dış hasta: çalıştığı doktordan gelmeyen. Elle seçilen geçerli; seçilmediyse tablodaki turuncu satır
+const isExternal = p => p.source ? p.source === 'Dış' : !!p.sheetExternal;
+function isOrangeColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return false;
+    const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < 0.12 || mx !== r) return false;                 // gri/beyaz değil, kırmızı kanal baskın
+    const hue = 60 * (((g - b) / d) % 6);
+    return hue >= 18 && hue <= 40;                          // turuncular ~30–37°; kırmızı ~0°, sarılar 45–60°
+}
+const flagBtn = p => `<button class="flag-btn ${p.flag ? 'on' : ''}" data-act="toggle-flag" data-id="${p.id}" title="${p.flag ? esc(p.flagNote ? 'Bayrak: ' + p.flagNote : 'Bayrağı kaldır') : 'Bayrak koy'}"><i class="ph${p.flag ? '-fill' : ''} ph-flag"></i></button>`;
+const nameCell = p => `<div class="name-line"><button class="name-link" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}">${esc(p.name)}</button>${flagBtn(p)}</div>`;
+
 function patientMeta(p, { comm = false } = {}) {
     const parts = [];
+    if (isExternal(p)) parts.push('<span class="ext-tag">Dış hasta</span>');
     if (comm) parts.push(esc(p.commType || 'Online'));
     if (p.phone) parts.push(esc(p.phone));
     const { loc } = effLoc(p);
@@ -1665,16 +1700,20 @@ function setFilterBtn(table, n) {
 }
 function renderDB() {
     const f = state.db;
-    const bySearch = patients.filter(p => matchesQuery(p, f.q));
+    const bySearch = patients.filter(p => matchesQuery(p, f.q)).filter(p => (!f.flag || p.flag) && (!f.ext || isExternal(p)));
+    const base = patients.filter(p => matchesQuery(p, f.q) && (f.status === 'all' || p.status === f.status) && (f.comm === 'all' || p.commType === f.comm));
     const count = s => bySearch.filter(p => (s === 'all' || p.status === s) && (f.comm === 'all' || p.commType === f.comm)).length;
     const countC = c => bySearch.filter(p => (f.status === 'all' || p.status === f.status) && p.commType === c).length;
     document.getElementById('dbChips').innerHTML =
         [['all', 'Tümü'], ...STATUSES.map(s => [s, s])].map(([v, l]) => `<button class="chip ${f.status === v ? 'active' : ''}" data-act="db-status" data-val="${esc(v)}">${l}<span class="count">${count(v)}</span></button>`).join('') +
         `<span class="chip-divider"></span>` +
         COMM_TYPES.map(c => `<button class="chip ${f.comm === c ? 'active' : ''}" data-act="db-comm" data-val="${esc(c)}">${c}<span class="count">${countC(c)}</span></button>`).join('') +
-        ((f.status !== 'all' || f.comm !== 'all') ? `<span class="chip-divider"></span><button class="chip ghost" data-act="clear-filters" data-target="db"><i class="ph ph-x"></i>Temizle</button>` : '');
+        `<span class="chip-divider"></span>` +
+        `<button class="chip ${f.flag ? 'active' : ''}" data-act="db-toggle" data-val="flag"><i class="ph-fill ph-flag chip-flag"></i>Bayraklı<span class="count">${base.filter(p => p.flag && (!f.ext || isExternal(p))).length}</span></button>` +
+        `<button class="chip ${f.ext ? 'active' : ''}" data-act="db-toggle" data-val="ext">Dış hasta<span class="count">${base.filter(p => isExternal(p) && (!f.flag || p.flag)).length}</span></button>` +
+        ((f.status !== 'all' || f.comm !== 'all' || f.flag || f.ext) ? `<span class="chip-divider"></span><button class="chip ghost" data-act="clear-filters" data-target="db"><i class="ph ph-x"></i>Temizle</button>` : '');
 
-    setFilterBtn('db', (f.status !== 'all') + (f.comm !== 'all'));
+    setFilterBtn('db', (f.status !== 'all') + (f.comm !== 'all') + f.flag + f.ext);
     const tbody = document.getElementById('db-tbody');
     if (!patients.length) { tbody.innerHTML = emptyRow(8, 'ph-user-plus', 'Henüz hasta yok. "Yeni Hasta" ya da "Sheets\'ten Çek" ile başlayın.'); return; }
     const rows = sortData(bySearch.filter(p => (f.status === 'all' || p.status === f.status) && (f.comm === 'all' || p.commType === f.comm)), 'db');
@@ -1682,7 +1721,7 @@ function renderDB() {
 
     tbody.innerHTML = rows.map(p => `
         <tr data-id="${p.id}" class="${p.status === 'Takip Sonlandı' ? 'is-inactive' : ''}">
-            <td><button class="name-link" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}">${esc(p.name)}</button>${patientMeta(p)}</td>
+            <td>${nameCell(p)}${patientMeta(p)}</td>
             <td>${fmtDate(p.surgeryDate)}</td>
             <td>${fmtDate(p.firstDate)}</td>
             <td>${fmtDate(p.latestDate)}</td>
@@ -1747,7 +1786,7 @@ function renderWeekly() {
         const hint = localHint(p);
         return `
         <tr data-id="${p.id}">
-            <td><button class="name-link" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}">${esc(p.name)}</button>${patientMeta(p, { comm: true })}</td>
+            <td>${nameCell(p)}${patientMeta(p, { comm: true })}</td>
             <td>
                 ${p.weeklyDate ? `<div class="appt-text"><strong>${fmtDate(p.weeklyDate)}</strong><span>${dayShort(p.weeklyDate)}${p.weeklyTime ? ' · ' + p.weeklyTime : ''}</span>${conflictIds.has(String(p.id)) ? `<i class="ph ph-warning-octagon conflict-ic" title="Bu randevu takvimde başka bir etkinlikle çakışıyor"></i>` : ''}${p.weeklyDraft ? `<button class="draft-btn" data-act="confirm-appt" data-id="${p.id}" title="Takvimdeki gri kopya. Hasta saati onaylayınca tıklayın: takvimde rengi değişir."><span class="draft-dot"></span>Taslak<span class="draft-sep"></span><i class="ph ph-check"></i>Onayla</button>` : ''}</div>` : `<span class="muted">Takvimde randevu yok</span>`}
                 <div class="meta local-hint" ${hint ? '' : 'hidden'}><i class="ph ph-globe-simple"></i>${hint}</div>
@@ -1874,7 +1913,7 @@ function patientTimeline(p) {
 
 function drawerMetaHtml(p) {
     const { loc } = effLoc(p);
-    return `<span class="badge t-${toneOf(p.status) || 'sage'}" style="height:22px">${esc(p.status)}</span>${p.phone ? `<span>${esc(p.phone)}</span>` : ''}${loc ? `<span class="dot"></span><span>${esc(loc.name)}</span>` : ''}`;
+    return `<span class="badge t-${toneOf(p.status) || 'sage'}" style="height:22px">${esc(p.status)}</span>${isExternal(p) ? '<span class="ext-tag">Dış hasta</span>' : ''}${p.phone ? `<span>${esc(p.phone)}</span>` : ''}${loc ? `<span class="dot"></span><span>${esc(loc.name)}</span>` : ''}`;
 }
 function locFieldParts(p) {
     const { loc, auto, code, source } = effLoc(p);
@@ -1933,7 +1972,10 @@ function renderDrawer() {
                     <h3 id="dTitle">${esc(p.name)}</h3>
                     <div class="meta" id="dMeta">${drawerMetaHtml(p)}</div>
                 </div>
-                <button class="icon-btn" data-act="close-drawer" title="Kapat (Esc)"><i class="ph ph-x"></i></button>
+                <div class="drawer-head-actions">
+                    <button class="icon-btn flag-toggle ${p.flag ? 'on' : ''}" data-act="toggle-flag" data-id="${p.id}" title="${p.flag ? 'Bayrağı kaldır' : 'Bayrak koy'}"><i class="ph${p.flag ? '-fill' : ''} ph-flag"></i></button>
+                    <button class="icon-btn" data-act="close-drawer" title="Kapat (Esc)"><i class="ph ph-x"></i></button>
+                </div>
             </div>
             <div class="tabs">${tabs.map(([k, l, i]) => `<button class="tab ${d.tab === k ? 'active' : ''}" data-act="drawer-tab" data-tab="${k}"><i class="ph ${i}"></i>${l}</button>`).join('')}</div>
         </div>
@@ -1970,8 +2012,12 @@ function drawerGeneral(p) {
     const a = apptInfo(p);
     return `
     ${programDue(p) ? `<div class="d-card prompt-card">
-        <div class="prompt-head"><i class="ph ph-hourglass-high"></i><div><strong>${PROGRAM_MONTHS} aylık süreç doldu</strong><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))} · süreç sonu ${fmtDate(programEndOf(p))}${(p.packages || []).length ? ` (${p.packages.length} paketten sonra)` : ''}</span></div></div>
+        <div class="prompt-head"><i class="ph ph-hourglass-high"></i><div><strong>${(p.packages || []).length ? 'Paket' : `${PROGRAM_MONTHS} aylık süreç`} bu ay ${endWord(p)}</strong><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))} · ${(p.packages || []).length ? 'paket' : 'süreç'} sonu ${fmtDate(programEndOf(p))}</span></div></div>
         <div class="seg"><button data-act="program-choice" data-val="end">Takibi sonlandır</button><button data-act="program-choice" data-val="extend">1 ay uzat</button></div>
+    </div>` : ''}
+    ${p.flag ? `<div class="d-card flag-card">
+        <div class="flag-head"><i class="ph-fill ph-flag"></i><strong>Bayraklı</strong>${p.flagAt ? `<span>${fmtDate(p.flagAt)}</span>` : ''}<button class="btn secondary small" data-act="toggle-flag" data-id="${p.id}">Bayrağı kaldır</button></div>
+        <input class="input" data-pf="flagNote" value="${esc(p.flagNote || '')}" placeholder="Neden? (isteğe bağlı, ör. kan tahlili istenecek)" autocomplete="off">
     </div>` : ''}
     <div id="dGroupPrompt">${groupPromptHtml(p)}</div>
     ${sheetCardHtml(p)}
@@ -1991,6 +2037,7 @@ function drawerGeneral(p) {
             <label class="field"><span>Ameliyat tarihi</span>${dateInput('surgeryDate', p.surgeryDate, 'Seçin', 'd-date')}</label>
             <label class="field"><span>İlk görüşme</span>${dateInput('firstDate', p.firstDate, 'Seçin', 'd-date')}</label>
             <div class="field full"><span>İletişim</span><div class="seg">${COMM_TYPES.map(c => `<button class="${p.commType === c ? 'active' : ''}" data-act="seg" data-field="commType" data-val="${esc(c)}">${c}</button>`).join('')}</div></div>
+            <div class="field full"><span>Hasta kaynağı</span><div class="seg">${[['Doktor', 'Doktorun hastası'], ['Dış', 'Dış hasta']].map(([v, l]) => `<button class="${(isExternal(p) ? 'Dış' : 'Doktor') === v ? 'active' : ''}" data-act="seg" data-field="source" data-val="${v}">${l}</button>`).join('')}</div>${!p.source && p.sheetExternal ? '<span class="hint">Tablodaki turuncu satırdan</span>' : ''}</div>
             <div class="field full"><span>Durum</span><div class="seg">${STATUSES.map(s => `<button class="${p.status === s ? 'active' : ''}" data-act="seg" data-field="status" data-val="${esc(s)}">${s}</button>`).join('')}</div></div>
         </div>
     </div>
@@ -2816,11 +2863,11 @@ function reviewProgramEnds(list) {
     if (!list.length) return Promise.resolve();
     const choice = {}, starts = {};
     const opts = [['end', 'Takibi sonlandır'], ['extend', '1 ay uzat'], ['later', 'Sonra sor']];
-    const rows = () => list.map(p => `<div class="review-row"><div class="who"><strong>${esc(p.name)}</strong><span class="two-line"><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))}</span>${choice[p.id] === 'extend' && starts[p.id] ? `<span class="pkg-chosen">Paket ${fmtDate(starts[p.id])} – ${fmtDate(addMonthsISO(starts[p.id], 1))}</span>` : `<span>Süreç sonu ${fmtDate(programEndOf(p))}${(p.packages || []).length ? ` · ${p.packages.length} paket` : ''}</span>`}</span></div>
+    const rows = () => list.map(p => `<div class="review-row"><div class="who"><strong>${esc(p.name)}</strong><span class="two-line"><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))}</span>${choice[p.id] === 'extend' && starts[p.id] ? `<span class="pkg-chosen">Paket ${fmtDate(starts[p.id])} – ${fmtDate(addMonthsISO(starts[p.id], 1))}</span>` : `<span>${(p.packages || []).length ? 'Paket' : 'Süreç'} sonu ${fmtDate(programEndOf(p))} · ${endWord(p)}</span>`}</span></div>
         <div class="seg">${opts.map(([k, l]) => `<button class="${choice[p.id] === k ? 'active' : ''}" data-pid="${p.id}" data-pc="${k}">${l}</button>`).join('')}</div></div>`).join('');
     return openModal({
-        title: `${PROGRAM_MONTHS} aylık süreci dolan hastalar`, icon: 'ph-hourglass-high', tone: 't-orange', wide: true,
-        html: `<p class="modal-text">Bu hastaların ilk görüşmesinin üzerinden ${PROGRAM_MONTHS} ay geçti. Takibi sonlandırmak ister misiniz? "Sonra sor" dediklerinizin uyarısı ana sayfada durmaya devam eder.</p><div class="review-list" data-prows>${rows()}</div>`,
+        title: `Bu ay süreci biten hastalar`, icon: 'ph-hourglass-high', tone: 't-orange', wide: true,
+        html: `<p class="modal-text">Bu hastaların ${PROGRAM_MONTHS} aylık süreci ya da paketi bu ay bitiyor. Takibi sonlandırmak ya da 1 aylık paketle uzatmak ister misiniz? "Sonra sor" dediklerinizin uyarısı ay boyunca ana sayfada durur.</p><div class="review-list" data-prows>${rows()}</div>`,
         actions: [{ label: 'Kapat', kind: 'secondary', value: 'later' }, { label: 'Kaydet', kind: 'primary', value: 'saved', onClick: () => {
             list.forEach(p => applyProgramChoice(p, choice[p.id] || 'later', starts[p.id]));
             saveData(false); renderAll(); if (state.drawer.id) renderDrawer();
@@ -3021,7 +3068,7 @@ async function syncFromSheets() {
             const name = String(r?.name ?? '').trim();
             if (!name) return;
             const row = { name, phone: String(r.phone ?? '').trim(), surgeryDate: normalizeDate(r.surgeryDate), firstDate: normalizeDate(r.firstDate), commType: normalizeComm(r.commType),
-                no: String(r.no ?? '').trim(), place: String(r.place ?? '').trim(), ended: r.ended === true };
+                no: String(r.no ?? '').trim(), place: String(r.place ?? '').trim(), ended: r.ended === true, external: isOrangeColor(r.color) };
             const placeLoc = row.place ? placeToLocId(row.place) : '';
             const p = findPatientForSheetRow(row);
             const extras = sheetExtras(r);
@@ -3033,11 +3080,12 @@ async function syncFromSheets() {
                 if ('place' in r && (p.sheetPlace || '') !== row.place) { p.sheetPlace = row.place; p.sheetLocId = placeLoc; changed = true; }
                 // Tabloda üstü çizili = takibi bitmiş
                 if (row.ended && p.status !== 'Takip Sonlandı') { p.status = 'Takip Sonlandı'; changed = true; endedNow.push(p.name); }
+                if ('color' in r && !!p.sheetExternal !== row.external) { p.sheetExternal = row.external; changed = true; }
                 p.sheetName = name;
                 if (changed) updated++;
             } else if (isDeletedSheetRow(row)) skipped++;
             else { const np = blankPatient({ name, sheetName: name, phone: row.phone, surgeryDate: row.surgeryDate, firstDate: row.firstDate, commType: row.commType || 'Online', sheetInfo: extras || null,
-                    sheetNo: row.no, sheetPlace: row.place, sheetLocId: placeLoc, status: row.ended ? 'Takip Sonlandı' : 'Aktif' }); patients.unshift(np); addedList.push(np); added++; }
+                    sheetNo: row.no, sheetPlace: row.place, sheetLocId: placeLoc, sheetExternal: row.external, status: row.ended ? 'Takip Sonlandı' : 'Aktif' }); patients.unshift(np); addedList.push(np); added++; }
         });
         saveData(false);
         renderAll();
@@ -3459,12 +3507,23 @@ document.addEventListener('click', e => {
         }
         case 'clear-filters': {
             const t = el.dataset.target;
-            if (t === 'db') { state.db.status = 'all'; state.db.comm = 'all'; renderDB(); }
+            if (t === 'db') { state.db.status = 'all'; state.db.comm = 'all'; state.db.flag = false; state.db.ext = false; renderDB(); }
             else { state.weekly.filter = 'all'; renderWeekly(); initTablePickers(); }
             break;
         }
         case 'close-drawer': closeDrawer(); break;
         case 'drawer-tab': state.drawer.tab = el.dataset.tab; state.drawer.editMeasure = null; state.drawer.animate = true; renderDrawer(); break;
+        case 'db-toggle': state.db[el.dataset.val] = !state.db[el.dataset.val]; renderDB(); break;
+        case 'toggle-flag': {
+            const p = patientById(id);
+            if (!p) break;
+            p.flag = !p.flag;
+            if (p.flag) p.flagAt = todayISO(); else { p.flagNote = ''; delete p.flagAt; }
+            saveData(); renderAll();
+            if (state.drawer.id === p.id) renderDrawer();
+            if (p.flag) { const b = document.querySelector(`tr[data-id="${p.id}"] .flag-btn`); anim(b, [{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-18deg) scale(1.3)', offset: .35 }, { transform: 'rotate(8deg) scale(1)', offset: .7 }, { transform: 'none' }], { duration: 450 }); }
+            break;
+        }
         case 'seg': {
             const p = patientById(state.drawer.id);
             if (!p) break;
