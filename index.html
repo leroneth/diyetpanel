@@ -105,7 +105,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .icon-btn.accent:hover { background: var(--sage-soft); }
 
 /* ---------- KPI ---------- */
-.today-strip { padding: 16px 18px 16px; margin-bottom: 16px; }
+.today-strip { padding: 16px 18px 16px; margin-top: 16px; }
 .today-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; white-space: nowrap; }
 .today-head strong { font-size: 15px; font-weight: 600; }
 .today-head span { font-size: 13px; color: var(--text-2); }
@@ -143,11 +143,12 @@ input, select, textarea { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .kpi { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; row-gap: 10px; }
 .kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 21px; }
-.kpi-label { grid-column: 1 / -1; font-size: 12.5px; color: var(--text-2); font-weight: 500; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.kpi-label { grid-column: 1 / -1; font-size: 12px; color: var(--text-2); font-weight: 500; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .kpi-label .all-done-tag { vertical-align: top; }
 .kpi-value { justify-self: end; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
 .kpi-value small { font-size: 14px; color: var(--text-3); font-weight: 500; margin-left: 2px; }
-@media (max-width: 1360px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+#view-dashboard { container-type: inline-size; }
+@container (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
 .t-green { color: var(--green); background: var(--green-bg); }
 .t-blue { color: var(--blue); background: var(--blue-bg); }
 .t-orange { color: var(--orange); background: var(--orange-bg); }
@@ -675,8 +676,8 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
                 <button class="end-alert" id="endAlert" data-act="end-review" hidden></button>
             </div>
         </div>
-        <div class="today-strip card" id="todayStrip" hidden></div>
         <div class="kpi-grid" id="kpis"></div>
+        <div class="today-strip card" id="todayStrip" hidden></div>
 
         <div class="section-head">
             <div>
