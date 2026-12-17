@@ -353,6 +353,34 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .week-warn .btn { background: #fff; }
 .appt-text { display: flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 26px; }
 .conflict-ic { color: var(--red); font-size: 16px; }
+.flow-th { width: 316px; }
+.flow { display: flex; align-items: center; width: 300px; }
+.fl-track { flex: 1; display: flex; min-width: 0; }
+.fl-a, .fl-b { height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 0; transition: background .15s, box-shadow .15s, filter .15s; }
+.fl-a { flex: 1 1 0; padding: 0 10px; }
+.flow[data-stage="diet"] .fl-b { padding: 0 10px; }
+.fl-a i, .fl-b i { font-size: 15px; flex-shrink: 0; }
+.fl-b { flex: 0 1 0; margin-left: 0; opacity: 0; padding: 0; background: var(--orange-bg); color: var(--orange); }
+.flow[data-stage="diet"] .fl-b { flex-grow: 1; margin-left: 4px; opacity: 1; }
+.flow[data-stage="diet"] .fl-b:hover { filter: brightness(.97); box-shadow: inset 0 0 0 1.5px #F2C99A; }
+.st-none { background: transparent; color: var(--text-3); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
+.st-message { background: var(--sage-soft); color: var(--sage-strong); }
+.st-message:hover { box-shadow: inset 0 0 0 1.5px #B9CDB7; }
+.st-confirm { background: var(--blue-bg); color: var(--blue); }
+.st-confirm:hover { box-shadow: inset 0 0 0 1.5px #BCD0EC; }
+.st-waiting { background: var(--surface-2); color: var(--text); }
+.st-waiting:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
+.st-ok { background: var(--green-bg); color: var(--green); }
+.st-cancel { background: var(--red-bg); color: var(--red); }
+.fl-a.busy { background: var(--surface-2); color: var(--text-2); cursor: wait; }
+.fl-dot { width: 9px; height: 9px; border-radius: 50%; background: #E8B931; box-shadow: 0 0 0 2px #FBEFC5; flex-shrink: 0; }
+.fl-msg.off { opacity: 0; pointer-events: none; }
+.fl-more { width: 22px; height: 34px; margin-left: 2px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 12px; flex-shrink: 0; transition: background .15s, color .15s; }
+.fl-more:hover { background: var(--surface-2); color: var(--text); }
+.flow-menu { min-width: 290px; }
+.menu-item.current { background: var(--surface-2); }
+.menu-item .mi-cur { margin-left: auto; color: var(--green); font-size: 15px; }
+.menu-sep { height: 1px; background: var(--line); margin: 5px 6px; }
 .draft-btn { height: 26px; padding: 0 9px; border-radius: 6px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background .15s, color .15s; }
 .draft-btn i { font-size: 13px; }
 .draft-btn .draft-dot { width: 7px; height: 7px; border-radius: 50%; background: #9AA39A; }
@@ -743,8 +771,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
                     <tr>
                         <th data-sort="weekly:name">Hasta <span class="sort-icon"></span></th>
                         <th data-sort="weekly:weeklyDate">Randevu · Türkiye saati <span class="sort-icon"></span></th>
-                        <th data-sort="weekly:weeklyOpStatus">Görüşme <span class="sort-icon"></span></th>
-                        <th data-sort="weekly:weeklyDietStatus">Diyet <span class="sort-icon"></span></th>
+                        <th data-sort="weekly:flow" class="flow-th">Durum <span class="sort-icon"></span></th>
                         <th>İptal sebebi</th>
                         <th style="width:52px"></th>
                     </tr>
@@ -1371,7 +1398,7 @@ function normalizePatient(p) {
         measurements: Array.isArray(p.measurements) ? p.measurements : [],
         sheetInfo: p.sheetInfo && typeof p.sheetInfo === 'object' ? p.sheetInfo : null,
         sheetNo: p.sheetNo || '', sheetPlace: p.sheetPlace || '', sheetLocId: p.sheetLocId || '',
-        weeklyEventId: p.weeklyEventId || '', weeklyDraft: !!p.weeklyDraft,
+        weeklyEventId: p.weeklyEventId || '', weeklyDraft: !!p.weeklyDraft, weeklyConfirmed: !!p.weeklyConfirmed,
         packages: Array.isArray(p.packages) ? p.packages.filter(k => k && k.start && k.end)
             : (p.programEndOverride && normalizeDate(p.firstDate) && p.programEndOverride > programEnd(p.firstDate) ? [{ id: 'm1', start: programEnd(p.firstDate), end: p.programEndOverride }] : []),
         calAliases: Array.isArray(p.calAliases) ? p.calAliases : []
@@ -1566,6 +1593,7 @@ document.addEventListener('mouseover', e => {
 function sortValue(row, field, table) {
     if (table === 'cancel' && field === 'date') return tsFromISO(row.date, row.time);
     if (field === 'weeklyDate') return tsFromISO(row.weeklyDate, row.weeklyTime);
+    if (field === 'flow') return FLOW_ORDER.indexOf(flowStage(row)) + 1;
     if (field === 'firstDateMonths') return treatmentMonths(row.firstDate);
     if (field.includes('Date')) return tsFromISO(normalizeDate(row[field]));
     return String(row[field] ?? '');
@@ -1858,7 +1886,8 @@ function renderWeekly() {
         ['done', 'Tamamlandı', p => p.weeklyOpStatus === 'Tamamlandı'],
         ['cancelled', 'İptal', p => p.weeklyOpStatus === 'İptal'],
         ['diet', 'Diyet hazırlanacak', p => p.weeklyDietStatus === 'Hazırlanacak'],
-        ['nomsg', 'Mesaj gönderilmedi', p => p.weeklyDate && p.weeklyTime && p.weeklyOpStatus === 'Bekliyor' && !isMsgSent(p)]
+        ['nomsg', 'Mesaj gönderilmedi', p => flowStage(p) === 'message'],
+        ['unconfirmed', 'Onay bekleniyor', p => flowStage(p) === 'confirm']
     ];
     document.getElementById('wkChips').innerHTML = filters.map(([v, l, fn]) =>
         `<button class="chip ${f.filter === v ? 'active' : ''}" data-act="wk-filter" data-val="${v}">${l}<span class="count">${active.filter(fn).length}</span></button>`).join('');
@@ -1875,11 +1904,13 @@ function renderWeekly() {
     ww.hidden = !stale.length;
     if (stale.length) ww.innerHTML = `<i class="ph ph-warning"></i><span>Önceki haftaya ait ${stale.length} görüşme hâlâ duruyor (${stale.slice(0, 3).map(p => esc(firstName(p))).join(', ')}${stale.length > 3 ? '…' : ''}). Durumlarını işaretleyip haftayı kapatın; bu hastaların yeni randevuları ondan sonra gelir.</span><button class="btn small danger-ghost" data-act="reset-week">Haftayı Kapat</button>`;
     const tbody = document.getElementById('weekly-tbody');
-    if (!patients.some(p => p.status === 'Aktif')) { tbody.innerHTML = emptyRow(6, 'ph-calendar-blank', 'Haftalık takipte gösterilecek "Aktif" hasta yok.'); return; }
+    if (!patients.some(p => p.status === 'Aktif')) { tbody.innerHTML = emptyRow(5, 'ph-calendar-blank', 'Haftalık takipte gösterilecek "Aktif" hasta yok.'); return; }
     const fn = filters.find(x => x[0] === f.filter)[2];
     const rows = sortData(active.filter(fn), 'weekly');
-    if (!rows.length) { tbody.innerHTML = emptyRow(6, 'ph-magnifying-glass', 'Bu filtreye uyan hasta yok.'); return; }
+    if (!rows.length) { tbody.innerHTML = emptyRow(5, 'ph-magnifying-glass', 'Bu filtreye uyan hasta yok.'); return; }
 
+    const prevFlow = new Map([...tbody.querySelectorAll('.flow[data-id]')].map(el => [el.dataset.id, {
+        stage: el.dataset.stage, aBg: getComputedStyle(el.querySelector('.fl-a')).backgroundColor, aColor: getComputedStyle(el.querySelector('.fl-a')).color }]));
     tbody.innerHTML = rows.map(p => {
         const cancelled = p.weeklyOpStatus === 'İptal';
         const note = p.weeklyNote === '-' ? '' : (p.weeklyNote || '');
@@ -1888,16 +1919,17 @@ function renderWeekly() {
         <tr data-id="${p.id}">
             <td>${nameCell(p)}${patientMeta(p, { comm: true })}</td>
             <td>
-                ${p.weeklyDate ? `<div class="appt-text"><strong>${fmtDate(p.weeklyDate)}</strong><span>${dayShort(p.weeklyDate)}${p.weeklyTime ? ' · ' + p.weeklyTime : ''}</span>${conflictIds.has(String(p.id)) ? `<i class="ph ph-warning-octagon conflict-ic" title="Bu randevu takvimde başka bir etkinlikle çakışıyor"></i>` : ''}${p.weeklyDraft ? `<button class="draft-btn" data-act="confirm-appt" data-id="${p.id}" title="Takvimdeki gri kopya. Hasta saati onaylayınca tıklayın: takvimde rengi değişir."><span class="draft-dot"></span>Taslak<span class="draft-sep"></span><i class="ph ph-check"></i>Onayla</button>` : ''}</div>` : `<span class="muted">Takvimde randevu yok</span>`}
+                ${p.weeklyDate ? `<div class="appt-text"><strong>${fmtDate(p.weeklyDate)}</strong><span>${dayShort(p.weeklyDate)}${p.weeklyTime ? ' · ' + p.weeklyTime : ''}</span>${conflictIds.has(String(p.id)) ? `<i class="ph ph-warning-octagon conflict-ic" title="Bu randevu takvimde başka bir etkinlikle çakışıyor"></i>` : ''}</div>` : `<span class="muted">Takvimde randevu yok</span>`}
                 <div class="meta local-hint" ${hint ? '' : 'hidden'}><i class="ph ph-globe-simple"></i>${hint}</div>
             </td>
-            <td><select class="pill-select" data-field="weeklyOpStatus">${options(OP_STATUSES, p.weeklyOpStatus)}</select></td>
-            <td><select class="pill-select" data-field="weeklyDietStatus">${options(DIET_STATUSES, p.weeklyDietStatus)}</select></td>
+            <td>${flowCellHtml(p)}</td>
             <td class="wrap">${cancelled ? `<span class="note-edit" contenteditable="true" data-field="weeklyNote">${esc(note)}</span>` : `<span class="muted">—</span>`}</td>
-            <td>${msgBtnHtml(p)}</td>
+            <td>${flowMsgHtml(p)}</td>
         </tr>`;
     }).join('');
     tbody.querySelectorAll('.pill-select:not(.time-select)').forEach(setTone);
+    // aşaması değişen satırlarda geçiş animasyonu
+    tbody.querySelectorAll('.flow[data-id]').forEach(el => { const pv = prevFlow.get(el.dataset.id); if (pv && pv.stage !== el.dataset.stage) animateFlow(el, pv); });
 }
 
 function cancelRows() {
@@ -1970,6 +2002,122 @@ function afterWeeklyEdit(p, tr) {
     }
     updateBulkCount();
     if (state.drawer.id === p.id) renderDrawer();
+}
+
+// Görüşme durumunun yan etkileri (son görüşme, diyet, iptal notu)
+function applyOpStatus(p, v) {
+    p.weeklyOpStatus = v;
+    if (v === 'Tamamlandı') {
+        markCompleted(p);
+        if (p.weeklyDietStatus === 'Bekliyor' || p.weeklyDietStatus === 'İptal') p.weeklyDietStatus = 'Hazırlanacak';
+        p.weeklyNote = '-';
+    } else {
+        unmarkCompleted(p);
+        if (v === 'İptal') { p.weeklyDietStatus = 'İptal'; if (p.weeklyNote === '-') p.weeklyNote = ''; }
+        else { p.weeklyNote = '-'; if (p.weeklyDietStatus === 'İptal') p.weeklyDietStatus = 'Bekliyor'; }
+    }
+}
+
+// =================== Haftalık durum akışı ===================
+// mesaj → onay → görüşme → diyet → tamamlandı (her aşamada iptal)
+const FLOW_ORDER = ['message', 'confirm', 'waiting', 'diet', 'done', 'cancel', 'none'];
+function flowStage(p) {
+    if (p.weeklyOpStatus === 'İptal') return 'cancel';
+    if (p.weeklyOpStatus === 'Tamamlandı') return p.weeklyDietStatus === 'Gönderildi' ? 'done' : 'diet';
+    if (!p.weeklyDate || !p.weeklyTime) return 'none';
+    if (p.weeklyConfirmed) return 'waiting';
+    return isMsgSent(p) ? 'confirm' : 'message';
+}
+function flowCellHtml(p) {
+    const st = flowStage(p), id = p.id;
+    const sent = isMsgSent(p);
+    let a;
+    if (st === 'none') a = `<span class="fl-a st-none"><i class="ph ph-calendar-blank"></i>Randevu bekleniyor</span>`;
+    else if (st === 'message') a = `<button class="fl-a st-message" data-act="flow-next" data-id="${id}" title="Hatırlatma mesajını aç ve kopyala"><i class="ph ph-copy"></i>Mesajı kopyala</button>`;
+    else if (st === 'confirm') a = `<button class="fl-a st-confirm" data-act="flow-next" data-id="${id}" title="Hasta saati onaylayınca tıklayın: takvimde sarı olur"><i class="ph ph-check-circle"></i>Onay geldi</button>`;
+    else if (st === 'waiting') a = `<button class="fl-a st-waiting" data-act="flow-next" data-id="${id}" title="Onaylandı (takvimde sarı). Görüşme bitince tıklayın"><span class="fl-dot"></span>Görüşme bekliyor</button>`;
+    else if (st === 'diet') a = `<button class="fl-a st-ok" data-act="flow-menu" data-id="${id}" title="Görüşme tamamlandı"><i class="ph ph-check"></i>Görüşme</button>`;
+    else if (st === 'done') a = `<button class="fl-a st-ok" data-act="flow-menu" data-id="${id}" title="Görüşme yapıldı, diyet gönderildi"><i class="ph ph-check-circle"></i>Tamamlandı</button>`;
+    else a = `<button class="fl-a st-cancel" data-act="flow-menu" data-id="${id}" title="İptal edildi"><i class="ph ph-x"></i>İptal</button>`;
+    const b = `<button class="fl-b" data-act="flow-diet" data-id="${id}" title="Diyet gönderilince tıklayın" ${st === 'diet' ? '' : 'tabindex="-1" aria-hidden="true"'}><i class="ph ph-paper-plane-tilt"></i>Diyet bekliyor</button>`;
+    return `<div class="flow" data-id="${id}" data-stage="${st}"><div class="fl-track">${a}${b}</div><button class="fl-more" data-act="flow-menu" data-id="${id}" title="Durumu değiştir"><i class="ph ph-caret-down"></i></button></div>`;
+}
+// Küçük mesaj düğmesi: en sağdaki sütunda; mesaj kopyalanana kadar görünmez (yer tutar ki tablo oynamasın)
+function flowMsgHtml(p) {
+    const st = flowStage(p), sent = isMsgSent(p), hidden = st === 'none' || st === 'message' || !(p.weeklyDate && p.weeklyTime);
+    return `<button class="fl-msg icon-btn ${sent ? 'sent' : ''} ${hidden ? 'off' : ''}" data-act="message" data-id="${p.id}" ${hidden ? 'tabindex="-1" aria-hidden="true"' : ''} title="${sent ? 'Mesaj kopyalandı · tekrar kopyala' : 'Hatırlatma mesajı'}"><span class="msg-ic"><i class="ph ph-chat-circle-text"></i>${sent ? '<span class="msg-badge"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.9 5.1 L4.35 6.5 L7.1 3.6"/></svg></span>' : ''}</span></button>`;
+}
+const FLOW_MENU = [
+    ['message', 'ph-chat-circle', 'Mesaj gönderilmedi'],
+    ['confirm', 'ph-hourglass-medium', 'Mesaj gönderildi · onay bekleniyor'],
+    ['waiting', 'ph-clock', 'Onay geldi · görüşme bekliyor'],
+    ['diet', 'ph-check', 'Görüşme tamamlandı · diyet bekliyor'],
+    ['done', 'ph-check-circle', 'Tamamlandı · diyet gönderildi']
+];
+function openFlowMenu(anchor, p) {
+    const cur = flowStage(p), hasAppt = p.weeklyDate && p.weeklyTime;
+    const items = FLOW_MENU.filter(([k]) => hasAppt || !['message', 'confirm', 'waiting'].includes(k));
+    const el = openPopover(anchor, items.map(([k, ic, l]) => `<button class="menu-item ${cur === k ? 'current' : ''}" data-f="${k}"><i class="ph ${ic}"></i>${l}${cur === k ? '<i class="ph ph-check mi-cur"></i>' : ''}</button>`).join('') +
+        `<div class="menu-sep"></div><button class="menu-item danger ${cur === 'cancel' ? 'current' : ''}" data-f="cancel"><i class="ph ph-x-circle"></i>İptal${cur === 'cancel' ? '<i class="ph ph-check mi-cur"></i>' : ''}</button>`, { className: 'flow-menu' });
+    el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; closePopover(); if (b.dataset.f !== cur) setFlow(p, b.dataset.f); });
+}
+// Takvimde rengi değiştir: 'confirm' (sarı) / 'unconfirm' (gri)
+async function calendarColor(p, action) {
+    if (!p.weeklyEventId) { toast('Bu randevunun takvim kaydı bulunamadı; takvimdeki rengi elle değiştirin', 'warn', 4500); return true; }
+    const res = await fetchJSON(calendarUrl() + `?action=${action}&id=` + encodeURIComponent(p.weeklyEventId));
+    if (Array.isArray(res) || (res && Array.isArray(res.events))) { toast('Takvim script\'i güncellenince takvimdeki renk de değişecek', 'warn', 4500); return true; }
+    if (!res || res.error) throw new Error((res && (res.message || res.error)) || 'Beklenmeyen yanıt');
+    return true;
+}
+const flowBusy = new Set();
+async function setFlow(p, target) {
+    if (flowBusy.has(p.id)) return;
+    const cellBtn = document.querySelector(`.flow[data-id="${p.id}"] .fl-a`);
+    try {
+        flowBusy.add(p.id);
+        const needConfirm = target === 'waiting' && !p.weeklyConfirmed;
+        const needUnconfirm = (target === 'message' || target === 'confirm') && p.weeklyConfirmed;
+        if (needConfirm || needUnconfirm) {
+            if (cellBtn) { cellBtn.disabled = true; cellBtn.classList.add('busy'); cellBtn.innerHTML = '<i class="ph ph-spinner ph-spin"></i>' + (needConfirm ? 'Takvim güncelleniyor…' : 'Geri alınıyor…'); }
+            await calendarColor(p, needConfirm ? 'confirm' : 'unconfirm');
+            p.weeklyConfirmed = needConfirm;
+            if (needConfirm) p.weeklyDraft = false;
+        }
+        if (target === 'message') { delete p.msgCopied; applyOpStatus(p, 'Bekliyor'); p.weeklyDietStatus = 'Bekliyor'; }
+        else if (target === 'confirm') { if (!isMsgSent(p)) markMsgSent(p); applyOpStatus(p, 'Bekliyor'); p.weeklyDietStatus = 'Bekliyor'; }
+        else if (target === 'waiting') { applyOpStatus(p, 'Bekliyor'); p.weeklyDietStatus = 'Bekliyor'; }
+        else if (target === 'diet') { applyOpStatus(p, 'Tamamlandı'); if (p.weeklyDietStatus === 'Gönderildi') p.weeklyDietStatus = 'Hazırlanacak'; }
+        else if (target === 'done') { if (p.weeklyOpStatus !== 'Tamamlandı') applyOpStatus(p, 'Tamamlandı'); p.weeklyDietStatus = 'Gönderildi'; }
+        else if (target === 'cancel') applyOpStatus(p, 'İptal');
+        saveData(true);
+        renderAll();
+        if (state.drawer.id === p.id) renderDrawer();
+        if (target === 'cancel') { const note = document.querySelector(`#weekly-tbody tr[data-id="${p.id}"] .note-edit`); if (note) note.focus(); }
+    } catch (err) {
+        console.error('Durum değiştirilemedi:', err);
+        toast('Takvim güncellenemedi, durum değişmedi. ' + (err.message || ''), 'error', 5000);
+        renderWeekly();
+    } finally { flowBusy.delete(p.id); }
+}
+// Aşama geçişi: diyet yarısı açılır/kapanır, mesaj düğmesi sağa kayar, renk yumuşakça değişir
+function animateFlow(el, prev) {
+    if (reducedMotion()) return;
+    const st = el.dataset.stage, a = el.querySelector('.fl-a'), b = el.querySelector('.fl-b'), m = el.closest('tr').querySelector('.fl-msg');
+    const ease = 'cubic-bezier(.3,.7,.3,1)', D = 420;
+    const bOn = s => s === 'diet', mOn = s => !['none', 'message'].includes(s);
+    if (bOn(prev.stage) !== bOn(st)) b.animate(bOn(st)
+        ? [{ flexGrow: 0, marginLeft: '0px', opacity: 0 }, { flexGrow: 1, marginLeft: '4px', opacity: 1 }]
+        : [{ flexGrow: 1, marginLeft: '4px', opacity: 1 }, { flexGrow: 0, marginLeft: '0px', opacity: 0 }], { duration: D, easing: ease });
+    if (m && mOn(prev.stage) !== mOn(st)) {
+        // "Mesajı kopyala"nın yerinden en sağdaki sütuna kayar (geri alınınca tersine)
+        const ar = a.getBoundingClientRect(), mr = m.getBoundingClientRect();
+        const dx = (ar.left + ar.width / 2) - (mr.left + mr.width / 2), dy = (ar.top + ar.height / 2) - (mr.top + mr.height / 2);
+        const from = { transform: `translate(${dx}px, ${dy}px) scale(1.25)`, opacity: 0 }, mid = { opacity: 1, offset: .25 }, to = { transform: 'none', opacity: 1 };
+        m.animate(mOn(st) ? [from, { ...mid, transform: `translate(${dx * .8}px, ${dy * .8}px) scale(1.2)` }, to] : [to, { transform: `translate(${dx * .2}px, ${dy * .2}px)`, opacity: 1, offset: .7 }, from], { duration: 620, easing: ease });
+    }
+    a.animate([{ backgroundColor: prev.aBg, color: prev.aColor }, { backgroundColor: getComputedStyle(a).backgroundColor, color: getComputedStyle(a).color }], { duration: D, easing: 'ease' });
+    [...a.childNodes].forEach(n => { if (n.nodeType === 1) n.animate([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 80, easing: 'ease-out', fill: 'backwards' }); });
+    if (st === 'diet' || st === 'done') setTimeout(() => glowSelect(st === 'done' ? a : b), 220);
 }
 
 // Tamamlandı → Son görüşme güncellenir; eski değer saklanır ki geri alınabilsin
@@ -2559,7 +2707,7 @@ async function resetWeek() {
     patients = patients.map(p => {
         const { latestBackup, ...rest } = p;
         delete rest.msgCopied;
-        return { ...rest, weeklyEventId: '', weeklyDraft: false, weeklyDate: '', weeklyTime: '', weeklyOpStatus: 'Bekliyor', weeklyDietStatus: 'Bekliyor', weeklyNote: '-' };
+        return { ...rest, weeklyEventId: '', weeklyDraft: false, weeklyConfirmed: false, weeklyDate: '', weeklyTime: '', weeklyOpStatus: 'Bekliyor', weeklyDietStatus: 'Bekliyor', weeklyNote: '-' };
     });
     saveData();
     renderAll();
@@ -3342,6 +3490,8 @@ async function syncCalendar({ auto = false } = {}) {
             // Etkinlik kimliği ve taslak (gri kopya) bilgisi: yeni script gönderir
             const evId = x.ev.id || '', draft = x.ev.copy === true;
             if ((p.weeklyEventId || '') !== evId || !!p.weeklyDraft !== draft) { p.weeklyEventId = evId; p.weeklyDraft = draft; metaChanged = true; }
+            // takvimde sarı = hasta onayladı (elle sarı yapılırsa da panel anlar)
+            if ('color' in x.ev) { const conf = String(x.ev.color) === '5'; if (!!p.weeklyConfirmed !== conf) { p.weeklyConfirmed = conf; metaChanged = true; } }
             if (p.status !== 'Aktif') inactive.push(`${p.name} (${p.status})`);
         });
         // Takvimden silinen gelecek randevular panelden de kalkar. Yalnızca script çalışma haftasının
@@ -3351,7 +3501,7 @@ async function syncCalendar({ auto = false } = {}) {
                 if (!p.weeklyDate || !p.weeklyTime) return;
                 const t = trTs(p.weeklyDate, p.weeklyTime);
                 if (p.weeklyOpStatus === 'Bekliyor' && !earliest.has(p.id) && t > Date.now() && t >= wkStart && t < wkEnd) {
-                    p.weeklyDate = ''; p.weeklyTime = ''; p.weeklyEventId = ''; p.weeklyDraft = false;
+                    p.weeklyDate = ''; p.weeklyTime = ''; p.weeklyEventId = ''; p.weeklyDraft = false; p.weeklyConfirmed = false;
                     removed.push(p.name);
                 }
             });
@@ -3520,7 +3670,17 @@ document.addEventListener('click', e => {
         case 'sync-sheets': syncFromSheets(); break;
         case 'sync-calendar': syncCalendar({ auto: false }); break;
         case 'copy-week': copyLastWeek(); break;
-        case 'confirm-appt': confirmAppointment(id, el); break;
+        case 'flow-next': {
+            const p = patientById(id);
+            if (!p) break;
+            const st = flowStage(p);
+            if (st === 'message') openMessage(+id);
+            else if (st === 'confirm') setFlow(p, 'waiting');
+            else if (st === 'waiting') setFlow(p, 'diet');
+            break;
+        }
+        case 'flow-diet': { const p = patientById(id); if (p && flowStage(p) === 'diet') setFlow(p, 'done'); break; }
+        case 'flow-menu': { const p = patientById(id); if (!p) break; const anchor = el.closest('.flow').querySelector('.fl-more'); isOpenFor(anchor) ? closePopover() : openFlowMenu(anchor, p); break; }
         case 'dismiss-weeksum': if (settings.weekSum) { settings.weekSum.dismissed = true; saveData(false); renderWeekSum(); } break;
         case 'end-review': { const due = patients.filter(programDue); if (due.length) reviewProgramEnds(due); break; }
         case 'pkg-add': {
@@ -3721,15 +3881,7 @@ document.addEventListener('change', e => {
     if (field === 'status') { saveData(true); renderAll(); if (state.drawer.id === p.id) renderDrawer(); return; }
 
     if (field === 'weeklyOpStatus') {
-        if (t.value === 'Tamamlandı') {
-            markCompleted(p);
-            if (p.weeklyDietStatus === 'Bekliyor' || p.weeklyDietStatus === 'İptal') p.weeklyDietStatus = 'Hazırlanacak';
-            p.weeklyNote = '-';
-        } else {
-            unmarkCompleted(p);
-            if (t.value === 'İptal') { p.weeklyDietStatus = 'İptal'; if (p.weeklyNote === '-') p.weeklyNote = ''; }
-            else { p.weeklyNote = '-'; if (p.weeklyDietStatus === 'İptal') p.weeklyDietStatus = 'Bekliyor'; }
-        }
+        applyOpStatus(p, t.value);
         saveData(true);
         renderAll();
         if (t.value === 'İptal') {
