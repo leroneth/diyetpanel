@@ -127,7 +127,9 @@ input, select, textarea { font: inherit; color: inherit; }
 .today-box:hover { background: var(--surface-3); }
 .tb-time { font-size: 17px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .tb-name { font-size: 13px; font-weight: 500; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-tag { font-size: 11.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tb-tag { font-size: 11.5px; color: var(--text-3); display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-tag .pulse { display: inline-block; vertical-align: 1px; margin-right: 5px; }
+.tb-tag > i { vertical-align: -2px; margin-right: 4px; }
 .today-box.next { background: var(--sage-soft); box-shadow: inset 0 0 0 1.5px #B9CDB7; }
 .today-box.next .tb-tag { color: var(--sage-strong); font-weight: 600; }
 .today-box.now { background: var(--green-bg); box-shadow: inset 0 0 0 1.5px #A9D2AE; }
@@ -168,7 +170,11 @@ input, select, textarea { font: inherit; color: inherit; }
 .search .clear i { position: static; transform: none; font-size: 14px; }
 .search.has-value .clear { display: inline-flex; }
 .search .clear:hover { background: var(--surface-2); color: var(--text); }
-.chips { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; flex: 1; min-width: 0; padding: 2px; }
+.chips { display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; flex: 1; min-width: 0; padding: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
+.chips.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
+.chips.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
 .chip { height: 34px; padding: 0 12px; border-radius: var(--r-sm); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s, box-shadow .15s; }
 .chip:hover { color: var(--text); background: var(--surface-2); }
 .chip .count { font-size: 11.5px; color: var(--text-3); font-weight: 600; }
@@ -269,7 +275,7 @@ th .sort-icon { display: inline-block; width: 12px; margin-left: 4px; font-size:
 th.asc .sort-icon, th.desc .sort-icon { opacity: 1; color: var(--sage-strong); }
 td { padding: 12px 18px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 13.5px; white-space: nowrap; }
 td.wrap { white-space: normal; min-width: 180px; }
-@media (max-width: 1360px) { th, td { padding-left: 12px; padding-right: 12px; } }
+@media (max-width: 1500px) { th, td { padding-left: 12px; padding-right: 12px; } }
 tbody tr:last-child td { border-bottom: none; }
 tbody tr { transition: background .12s; }
 tbody tr:hover td { background: #FAFBFA; }
@@ -296,7 +302,10 @@ tr:hover .flag-btn, .flag-btn:focus-visible { opacity: 1; }
 .flag-head .btn { margin-left: auto; }
 .chip .chip-flag { color: var(--red); font-size: 13px; }
 .name-link { font-weight: 600; font-size: 14px; text-align: left; color: var(--text); border-radius: 4px; transition: color .15s; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-.meta { max-width: 320px; }
+.meta { max-width: 280px; }
+.meta .m-shrink { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta > * { flex-shrink: 0; }
+.meta > .m-shrink { flex-shrink: 1; }
 .name-link:hover { color: var(--sage-strong); text-decoration: underline; text-underline-offset: 3px; }
 .meta { font-size: 11.5px; color: var(--text-3); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
 .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #C3CAC3; flex-shrink: 0; }
@@ -1237,6 +1246,8 @@ function apptInfo(p) {
 
 // ---- Mesaj grubu ve hitap ----
 const firstName = p => String(p.name || '').trim().split(/\s+/)[0] || '';
+// Soyadının baş harfi ("Ayşe Y."); emoji ya da işaret olan kelimeler atlanır
+const shortInitial = p => { const w = String(p.name || '').trim().split(/\s+/).slice(1).find(x => /^\p{L}/u.test(x)); return w ? ' ' + esc(Array.from(w)[0]) + '.' : ''; };
 function looksTurkish(name) {
     if (/[ğışİĞŞ]/.test(name)) return true;
     const f = fold(String(name).split(/\s+/)[0]);
@@ -1496,6 +1507,8 @@ let saveTimeout;
 function showSaveIndicator() {
     const el = document.getElementById('saveStatus');
     if (!el) return;
+    const dr = document.getElementById('drawerLayer').classList.contains('open') ? document.getElementById('drawer').getBoundingClientRect().width : 0;
+    el.style.right = dr ? (dr + 24) + 'px' : '';
     el.classList.add('show');
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => el.classList.remove('show'), 1300);
@@ -1606,6 +1619,8 @@ document.addEventListener('mouseover', e => {
 function sortValue(row, field, table) {
     if (table === 'cancel' && field === 'date') return tsFromISO(row.date, row.time);
     if (field === 'weeklyDate') return tsFromISO(row.weeklyDate, row.weeklyTime);
+    if (field === 'weeklyDietStatus') return DIET_STATUSES.indexOf(row.weeklyDietStatus) + 1;
+    if (field === 'status') return STATUSES.indexOf(row.status) + 1;
     if (field === 'flow') return ['message', 'confirm', 'waiting', 'opdone', 'cancel', 'none'].indexOf(opStage(row)) + 1;
     if (field === 'firstDateMonths') return treatmentMonths(row.firstDate);
     if (field.includes('Date')) return tsFromISO(normalizeDate(row[field]));
@@ -1825,10 +1840,10 @@ const nameCell = p => `<div class="name-line"><button class="name-link" data-act
 function patientMeta(p, { comm = false } = {}) {
     const parts = [];
     if (isExternal(p)) parts.push('<span class="ext-tag">Dış hasta</span>');
-    if (comm) parts.push(esc(p.commType || 'Online'));
-    if (p.phone) parts.push(esc(p.phone));
+    if (comm) parts.push(`<span>${esc(p.commType || 'Online')}</span>`);
+    if (p.phone) parts.push(`<span>${esc(p.phone)}</span>`);
     const { loc } = effLoc(p);
-    if (loc && loc.id !== 'TR') parts.push(esc(loc.name));
+    if (loc && loc.id !== 'TR') parts.push(`<span class="m-shrink" title="${esc(loc.name)}">${esc(loc.name)}</span>`);
     return parts.length ? `<div class="meta">${parts.join('<span class="dot"></span>')}</div>` : '';
 }
 
@@ -1838,6 +1853,19 @@ function setFilterBtn(table, n) {
     btn.classList.toggle('open', !!state[table].open);
     btn.querySelector('.fcount').textContent = n > 0 ? n : '';
     document.getElementById(table + 'FilterPanel').classList.toggle('open', !!state[table].open);
+    chipEdges(document.getElementById(table === 'db' ? 'dbChips' : 'wkChips'));
+}
+// Yana kayan filtre satırı: kenarlarda devamı varsa solar, fare tekerleği yana kaydırır
+function chipEdges(el) {
+    if (!el) return;
+    const upd = () => { el.classList.toggle('more-left', el.scrollLeft > 1); el.classList.toggle('more-right', el.scrollLeft + el.clientWidth < el.scrollWidth - 1); };
+    if (!el.dataset.edges) {
+        el.dataset.edges = '1';
+        el.addEventListener('scroll', upd, { passive: true });
+        window.addEventListener('resize', upd);
+        el.addEventListener('wheel', e => { if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); el.scrollLeft += e.deltaY; }, { passive: false });
+    }
+    requestAnimationFrame(upd);
 }
 function renderDB() {
     const f = state.db;
@@ -2006,7 +2034,8 @@ function initTablePickers() {
         }
     }));
 }
-const msgTargets = () => patients.filter(p => p.status === 'Aktif' && p.weeklyDate && p.weeklyTime && p.weeklyOpStatus === 'Bekliyor')
+// Hatırlatma yalnızca saati henüz gelmemiş randevulara
+const msgTargets = () => patients.filter(p => p.status === 'Aktif' && p.weeklyDate && p.weeklyTime && p.weeklyOpStatus === 'Bekliyor' && trTs(p.weeklyDate, p.weeklyTime) > Date.now())
     .sort((a, b) => tsFromISO(a.weeklyDate, a.weeklyTime) - tsFromISO(b.weeklyDate, b.weeklyTime));
 const msgStamp = p => `${p.weeklyDate} ${p.weeklyTime}`;
 const isMsgSent = p => !!p.msgCopied && p.msgCopied.for === msgStamp(p);
@@ -2069,7 +2098,7 @@ function dietCellHtml(p) {
     let a;
     if (p.weeklyOpStatus === 'İptal' || d === 'İptal') a = `<span class="dt-a dt-cancel">İptal</span>`;
     else if (d === 'Hazırlanacak') a = `<button class="dt-a dt-prep" data-act="diet-next" data-id="${id}" title="Diyet gönderilince tıklayın"><i class="ph ph-paper-plane-tilt"></i>Hazırlanacak</button>`;
-    else if (d === 'Gönderildi') a = `<button class="dt-a dt-sent" data-act="diet-menu" data-id="${id}" title="Diyet gönderildi"><i class="ph ph-check"></i>Gönderildi</button>`;
+    else if (d === 'Gönderildi') a = `<button class="dt-a dt-sent" data-act="diet-menu" data-id="${id}" title="Diyet gönderildi"><i class="ph ph-check-circle"></i>Gönderildi</button>`;
     else a = `<button class="dt-a dt-wait" data-act="diet-menu" data-id="${id}" title="Görüşme tamamlanınca 'Hazırlanacak' olur">Bekliyor</button>`;
     return `<div class="dflow" data-id="${id}" data-diet="${esc(p.weeklyOpStatus === 'İptal' ? 'İptal' : d)}">${a}</div>`;
 }
@@ -2254,7 +2283,14 @@ function openDrawer(id, tab = 'genel') {
     document.getElementById('drawerLayer').classList.add('open');
     renderDrawer();
 }
+// Yeni Hasta açılıp hiçbir şey yazılmadan kapatılırsa boş kayıt listede kalmasın
+const isBlankNew = p => p && p.fresh && p.name === 'Yeni Hasta' && !p.phone && !p.firstDate && !p.surgeryDate && !p.latestDate && !p.weeklyDate && !(p.measurements || []).length && !p.flag;
 function closeDrawer() {
+    const cur = patientById(state.drawer.id);
+    if (cur && cur.fresh) {
+        if (isBlankNew(cur)) { patients = patients.filter(x => x !== cur); setTimeout(() => { saveData(false); renderAll(); }, 0); }
+        else { delete cur.fresh; saveData(false); }
+    }
     drawerPickers = destroyPickers(drawerPickers);
     state.drawer.id = null;
     document.getElementById('drawerLayer').classList.remove('open');
@@ -2639,19 +2675,20 @@ function renderStats() {
     // 6 aylık süreç bitişleri
     const prog = patients.filter(inProgram).map(p => ({ p, end: programEndOf(p) }));
     const today = todayISO(), ym = iso => iso.slice(0, 7);
-    const overdue = prog.filter(x => x.end < today).sort((a, b) => a.end.localeCompare(b.end));
-    const endThisMonth = prog.filter(x => x.end >= today && ym(x.end) === ym(today));
+    // "Bu ay" Ana Panel uyarısıyla aynı: ayın başında bitenler de bu aya sayılır; süresi dolmuş = önceki aylarda bitenler
+    const overdue = prog.filter(x => ym(x.end) < ym(today)).sort((a, b) => a.end.localeCompare(b.end));
+    const endThisMonth = prog.filter(x => ym(x.end) === ym(today));
     const monthRows = [];
     for (let i = 0; i < 6; i++) {
         const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + i);
         const key = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
-        monthRows.push({ key, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`, items: prog.filter(x => x.end >= today && ym(x.end) === key).sort((a, b) => a.end.localeCompare(b.end)) });
+        monthRows.push({ key, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`, items: prog.filter(x => ym(x.end) === key).sort((a, b) => a.end.localeCompare(b.end)) });
     }
     const lastKey = monthRows[monthRows.length - 1].key;
     const later = prog.filter(x => ym(x.end) > lastKey);
     const maxN = Math.max(1, ...monthRows.map(r => r.items.length), overdue.length);
     const pkgNow = patients.filter(onPackage).length;
-    const nameChips = items => items.map(({ p, end }) => `<button class="end-chip" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)} · ${(p.packages || []).length ? 'paket bitişi' : 'süreç sonu'} ${fmtDate(end)}">${(p.packages || []).length ? '<span class="pkg-dot"></span>' : ''}${esc(firstName(p))} ${esc((p.name.split(/\s+/)[1] || '').slice(0, 1))}${p.name.split(/\s+/)[1] ? '.' : ''} <small>${fmtDateShort(end)}</small></button>`).join('');
+    const nameChips = items => items.map(({ p, end }) => `<button class="end-chip" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)} · ${(p.packages || []).length ? 'paket bitişi' : 'süreç sonu'} ${fmtDate(end)}">${(p.packages || []).length ? '<span class="pkg-dot"></span>' : ''}${esc(firstName(p))}${shortInitial(p)} <small>${fmtDateShort(end)}</small></button>`).join('');
     const endRow = (label, items, cls = '') => `<div class="end-row ${cls}">
             <div class="end-month">${label}</div>
             <div class="end-bar"><div style="width:${items.length / maxN * 100}%"></div></div>
@@ -2763,7 +2800,7 @@ function switchView(view) {
 }
 
 function addPatient() {
-    const p = blankPatient();
+    const p = blankPatient({ fresh: true });
     patients.unshift(p);
     saveData();
     renderAll();
@@ -2816,8 +2853,8 @@ async function resetWeek() {
     settings.closedWeek = weekStart(zoned(Date.now(), TR_TZ).date);
     settings.closedAt = Date.now();
     patients.forEach(p => {
-        if (p.weeklyOpStatus === 'Tamamlandı') history.push({ id: uid(), type: 'completed', patientId: p.id, patientName: p.name, date: p.weeklyDate, time: p.weeklyTime, diet: p.weeklyDietStatus, note: '', recordedAt: rec });
-        else if (p.weeklyOpStatus === 'İptal') history.push({ id: uid(), type: 'cancelled', patientId: p.id, patientName: p.name, date: p.weeklyDate, time: p.weeklyTime, note: p.weeklyNote === '-' ? '' : (p.weeklyNote || ''), recordedAt: rec });
+        if (p.weeklyOpStatus === 'Tamamlandı') history.push({ id: uid(), type: 'completed', patientId: p.id, patientName: p.name, date: p.weeklyDate || rec, time: p.weeklyTime, diet: p.weeklyDietStatus, note: '', recordedAt: rec });
+        else if (p.weeklyOpStatus === 'İptal') history.push({ id: uid(), type: 'cancelled', patientId: p.id, patientName: p.name, date: p.weeklyDate || rec, time: p.weeklyTime, note: p.weeklyNote === '-' ? '' : (p.weeklyNote || ''), recordedAt: rec });
     });
     patients = patients.map(p => {
         const { latestBackup, ...rest } = p;
@@ -3706,24 +3743,6 @@ function openCalendarReview(summary) {
 }
 
 // ---- Taslak (gri kopya) randevuyu onayla ----
-async function confirmAppointment(id, btn) {
-    const p = patientById(id);
-    if (!p || !p.weeklyEventId) { toast('Bu randevunun takvim kimliği yok; takvim script\'i güncellenince çalışacak', 'warn', 4500); return; }
-    if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i>Onaylanıyor…'; }
-    try {
-        const res = await fetchJSON(calendarUrl() + '?action=confirm&id=' + encodeURIComponent(p.weeklyEventId));
-        if (Array.isArray(res) || (res && Array.isArray(res.events))) { toast('Takvim script\'i bu komutu henüz tanımıyor. Script güncellenince çalışacak.', 'warn', 5000); renderWeekly(); return; }
-        if (!res || res.error) throw new Error((res && (res.message || res.error)) || 'Beklenmeyen yanıt');
-        p.weeklyDraft = false;
-        saveData(false); renderWeekly();
-        toast(`${firstName(p)} için randevu onaylandı`);
-    } catch (error) {
-        console.error('Randevu onaylanamadı:', error);
-        toast('Onaylanamadı. ' + (error.message || ''), 'error', 5000);
-        renderWeekly();
-    }
-}
-
 // ---- Bu haftanın görüşmelerini gelecek haftaya kopyala (takvim script'indeki copyWeek) ----
 async function copyLastWeek() {
     const ok = await confirmModal({
@@ -4380,7 +4399,7 @@ function checkPatientSuccess(p) {
     saveData(false);
     setTimeout(() => {
         eggRain({ count: 34, colors: ['#7A9A7E', '#A7C4A0', '#E9A15B', '#E58FA8'] });
-        toast(`🎉 ${firstName(p)} ilk ölçümden bu yana %${fmtNum(Math.floor(pct * 10) / 10)} kilo verdi`, 'ok', 5000);
+        toast(`🎉 ${firstName(p)} ilk ölçümden bu yana %${fmtNum(pct, 1)} kilo verdi`, 'ok', 5000);
     }, 450);
 }
 
@@ -4462,7 +4481,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setCalStatus('ok');
     startCalendarAutoSync();
     const pref = localStorage.getItem('sidebarCollapsed');
-    if (pref === 'true' || (pref === null && window.innerWidth < 1360)) document.getElementById('sidebar').classList.add('collapsed');
+    if (pref === 'true' || (pref === null && window.innerWidth < 1400)) document.getElementById('sidebar').classList.add('collapsed');
     renderAll();
 });
 </script>
