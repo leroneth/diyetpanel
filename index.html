@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DiyetPanel</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@phosphor-icons/web"></script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%238CA18B' stroke-width='16' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(180 128 128)'%3E%3Cpath d='M213.66,42.34a8,8,0,0,0-11.32,0L174.52,70.16C153.28,49,121.27,42.54,92.51,53.25A104,104,0,0,0,24,152v64a8,8,0,0,0,8,8h64A104,104,0,0,0,195.25,128c0-16.59-3.79-32.32-11.13-46.68l29.54-29.54A8,8,0,0,0,213.66,42.34Z'/%3E%3Cpath d='M96,160c16-32,32-64,72-72'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -12,36 +12,42 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
 <style>
 :root {
-    --page: #F1F3F0;
+    /* Dyt. İpek Naz Tanrıver marka sistemi */
+    --ivory: #FAF7F2; --stone: #E5E0E6; --plum: #351E29; --plum-muted: #5A4654;
+    --b-sage: #64796F; --berry: #A13D63; --turquoise: #6DD3CE; --lime: #C8E9A0;
+    --coral: #F7A278; --rose: #D7B5BE; --marigold: #E8C85A;
+    --lime-soft: #EDF3DD; --turq-soft: #E1F0EB; --coral-soft: #F9E8DC; --mari-soft: #F7EFD7; --berry-soft: #F4E8EC; --rose-soft: #F3E9EC;
+
+    --page: var(--ivory);
     --surface: #FFFFFF;
-    --surface-2: #F6F7F5;
-    --surface-3: #ECEFEB;
-    --line: #E4E8E3;
-    --text: #1F2721;
-    --text-2: #5B675C;
-    --text-3: #8E988E;
+    --surface-2: #F4F0EE;
+    --surface-3: #EEEAEB;
+    --line: #E9E4E8;
+    --text: var(--plum);
+    --text-2: var(--plum-muted);
+    --text-3: #7E6B77;
 
-    --sage: #7E9A7D;
-    --sage-strong: #5D785C;
-    --sage-hover: #6D896C;
-    --sage-soft: #E8EEE7;
+    --sage: var(--b-sage);
+    --sage-strong: var(--berry);
+    --sage-hover: var(--plum-muted);
+    --sage-soft: var(--rose-soft);
 
-    --green: #2F8A48;  --green-bg: #E5F3E8;
-    --yellow: #9A6700; --yellow-bg: #FFF3D4;
-    --orange: #B85600; --orange-bg: #FFEBD9;
-    --red: #CC3535;    --red-bg: #FCEAEA;
-    --blue: #1F6BC2;   --blue-bg: #E4EEFB;
-    --violet: #7340B8; --violet-bg: #F0E8FA;
-    --brown: #82624F;  --brown-bg: #F4EEE8;
+    --green: #475A51;  --green-bg: var(--lime-soft);
+    --yellow: #735E14; --yellow-bg: var(--mari-soft);
+    --orange: #9A4B24; --orange-bg: var(--coral-soft);
+    --red: var(--berry); --red-bg: var(--berry-soft);
+    --blue: #2B6F6B;   --blue-bg: var(--turq-soft);
+    --violet: var(--plum-muted); --violet-bg: var(--surface-3);
+    --brown: #735E14;  --brown-bg: var(--mari-soft);
 
-    --series-1: #257de0;
-    --series-2: #f47230;
+    --series-1: var(--b-sage);
+    --series-2: var(--coral);
 
-    --r-sm: 8px;
+    --r-sm: 12px;
     --r-md: 12px;
-    --r-lg: 16px;
-    --shadow: 0 1px 2px rgba(31,39,33,0.04), 0 2px 10px rgba(31,39,33,0.04);
-    --shadow-pop: 0 10px 30px rgba(31,39,33,0.14), 0 2px 6px rgba(31,39,33,0.06);
+    --r-lg: 20px;
+    --shadow: 0 0 0 1px #EEE9EC;
+    --shadow-pop: 0 12px 32px rgba(53,30,41,0.14), 0 2px 6px rgba(53,30,41,0.06);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', system-ui, sans-serif; }
@@ -56,7 +62,9 @@ input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Kenar çubuğu ---------- */
 .sidebar { width: 248px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 22px 0 18px; flex-shrink: 0; transition: width .25s ease; overflow: hidden; }
 .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 24px; margin-bottom: 32px; height: 40px; }
-.logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--sage-strong); white-space: nowrap; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--plum); white-space: nowrap; }
+.logo .nav-text { font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; font-weight: 400; letter-spacing: 0; }
+.logo #logoLeaf { color: var(--berry); }
 .logo i { font-size: 22px; }
 .nav-menu { display: flex; flex-direction: column; gap: 4px; padding: 0 12px; }
 .nav-item { height: 44px; padding: 0 14px; border-radius: var(--r-md); display: flex; align-items: center; gap: 12px; color: var(--text-2); font-weight: 500; white-space: nowrap; transition: background .15s, color .15s; width: 100%; text-align: left; }
@@ -78,23 +86,22 @@ input, select, textarea { font: inherit; color: inherit; }
 .ph-spin { display: inline-block; animation: spin 1s linear infinite; }
 
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
-.page-head h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.page-head h1 { font-family: 'DM Serif Display', Georgia, serif; font-size: 32px; font-weight: 400; letter-spacing: 0; line-height: 1.15; }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 40px 0 16px; }
 .section-head h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
 .sub { color: var(--text-2); font-size: 13px; margin-top: 4px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
 /* ---------- Düğmeler ---------- */
-.btn { height: 40px; padding: 0 16px; border-radius: var(--r-sm); background: var(--sage); color: #fff; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: background .15s, box-shadow .15s; position: relative; }
+.btn { height: 40px; padding: 0 16px; border-radius: var(--r-sm); background: var(--plum); color: #fff; font-weight: 500; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; transition: background .15s, box-shadow .15s; position: relative; }
 .btn i { font-size: 17px; }
 .btn:hover { background: var(--sage-hover); }
 .btn:disabled { opacity: .65; cursor: wait; }
 .btn.secondary { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 .btn.secondary:hover { background: var(--surface-2); }
-.btn.google-sheets { background: #188038; } .btn.google-sheets:hover { background: #136c2f; }
-.btn.google-cal { background: #1A73E8; } .btn.google-cal:hover { background: #1765cc; }
-.btn.danger { background: var(--red); } .btn.danger:hover { background: #b52d2d; }
-.btn.danger-ghost { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1px #F2C9C9; }
+.btn.google-sheets, .btn.google-cal { background: var(--plum); } .btn.google-sheets:hover, .btn.google-cal:hover { background: var(--plum-muted); }
+.btn.danger { background: var(--red); } .btn.danger:hover { background: #8A3354; }
+.btn.danger-ghost { background: transparent; color: var(--red); box-shadow: inset 0 0 0 1px #E2BFCC; }
 .btn.danger-ghost:hover { background: var(--red-bg); }
 .btn.small { height: 34px; padding: 0 12px; font-size: 12.5px; }
 .btn.needs-backup::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 2px var(--page); }
@@ -130,17 +137,29 @@ input, select, textarea { font: inherit; color: inherit; }
 .tb-tag { font-size: 11.5px; color: var(--text-3); display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tb-tag .pulse { display: inline-block; vertical-align: 1px; margin-right: 5px; }
 .tb-tag > i { vertical-align: -2px; margin-right: 4px; }
-.today-box.next { background: var(--sage-soft); box-shadow: inset 0 0 0 1.5px #B9CDB7; }
+.today-box.next { background: var(--sage-soft); box-shadow: inset 0 0 0 1.5px #E2C9D1; }
 .today-box.next .tb-tag { color: var(--sage-strong); font-weight: 600; }
-.today-box.now { background: var(--green-bg); box-shadow: inset 0 0 0 1.5px #A9D2AE; }
+.today-box.now { background: var(--green-bg); box-shadow: inset 0 0 0 1.5px #CFE3AE; }
 .today-box.now .tb-tag { color: var(--green); font-weight: 600; }
 .today-box .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: tbPulse 1.6s ease-out infinite; }
-@keyframes tbPulse { 0% { box-shadow: 0 0 0 0 rgba(76,140,86,.5); } 100% { box-shadow: 0 0 0 7px rgba(76,140,86,0); } }
+@keyframes tbPulse { 0% { box-shadow: 0 0 0 0 rgba(100,121,111,.45); } 100% { box-shadow: 0 0 0 7px rgba(100,121,111,0); } }
 .today-box.done .tb-time, .today-box.done .tb-name { color: var(--text-3); }
 .today-box.done .tb-tag { color: var(--green); }
 .today-box.cancel .tb-time, .today-box.cancel .tb-name { color: var(--text-3); text-decoration: line-through; }
 .today-box.cancel .tb-tag { color: var(--red); }
 .today-box.past .tb-tag { color: var(--orange); }
+/* Ayın ve günün notu: tek satırlık ince şerit */
+.insight { margin-top: 12px; display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 6px 0 12px; border-radius: 999px; box-shadow: none; min-width: 0; }
+.insight.ins-busy { background: var(--coral-soft); } .insight.ins-calm { background: var(--turq-soft); }
+.insight.ins-even { background: var(--lime-soft); } .insight.ins-day { background: var(--mari-soft); }
+.ins-icon { width: 26px; height: 26px; border-radius: 50%; background: var(--ivory); color: var(--plum); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.ins-text { flex: 1; min-width: 0; font-size: 13px; color: var(--plum); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins-text b { font-weight: 600; }
+.ins-text .ins-rest { color: var(--plum-muted); }
+.ins-text .ins-sep { color: var(--plum-muted); margin: 0 7px; opacity: .6; }
+.ins-close { width: 30px; height: 30px; color: var(--plum-muted); flex-shrink: 0; border-radius: 50%; }
+.ins-close i { font-size: 15px; }
+.ins-close:hover { background: rgba(255,255,255,.6); }
 .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
 [hidden] { display: none !important; }
 .kpi { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 14px 16px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; row-gap: 10px; }
@@ -175,11 +194,11 @@ input, select, textarea { font: inherit; color: inherit; }
 .chips.more-right { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
 .chips.more-left { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px); mask-image: linear-gradient(90deg, transparent, #000 44px); }
 .chips.more-left.more-right { -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent); }
-.chip { height: 34px; padding: 0 12px; border-radius: var(--r-sm); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s, box-shadow .15s; }
+.chip { height: 34px; padding: 0 14px; border-radius: 999px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--text-2); font-size: 12.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s, box-shadow .15s; }
 .chip:hover { color: var(--text); background: var(--surface-2); }
 .chip .count { font-size: 11.5px; color: var(--text-3); font-weight: 600; }
 .chip.active { background: var(--text); color: #fff; box-shadow: none; }
-.chip.active .count { color: #C4CCC4; }
+.chip.active .count { color: #CDBFC7; }
 .chip-divider { width: 1px; height: 22px; background: var(--line); flex-shrink: 0; align-self: center; margin: 0 4px; }
 
 .chip.ghost { box-shadow: none; background: transparent; color: var(--text-2); }
@@ -200,10 +219,12 @@ input, select, textarea { font: inherit; color: inherit; }
 .sprout-slot { height: 0; position: relative; }
 .sprout { position: absolute; left: var(--sprout-x, 21px); bottom: 6px; width: 30px; height: 34px; transform-origin: 50% 100%; cursor: default; }
 .sidebar.collapsed .sprout { left: 50%; margin-left: -15px; }
-.all-done-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-left: 6px; border-radius: 5px; background: #FBF0D2; color: #8C6A12; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.all-done-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; margin-left: 6px; border-radius: 5px; background: var(--mari-soft); color: #735E14; font-size: 11px; font-weight: 600; flex-shrink: 0; }
 .logo { position: relative; }
 .logo[data-season="autumn"] i#logoLeaf { color: #D0822F; }
 #logoLeaf { position: relative; }
+/* sürprizler için art arda tıklanınca yazı seçilmesin */
+.sidebar, .logo, .kpi-icon, .kpi-value, [data-sig-ver], .sprout { -webkit-user-select: none; user-select: none; }
 .season-deco { position: absolute; right: -6px; top: -5px; font-size: 10px; line-height: 1; pointer-events: none; font-style: normal; }
 .logo[data-season="spring"] .season-deco { font-size: 9px; right: -5px; top: -4px; }
 .logo[data-season="winter"] .season-deco { color: #8FB0CC; }
@@ -246,7 +267,7 @@ input, select, textarea { font: inherit; color: inherit; }
 .sub .egg-emoji { display: inline-block; margin-right: 6px; }
 .sub .egg-emoji.egg-after { margin: 0 0 0 5px; }
 @media (prefers-reduced-motion: reduce) { .egg-layer, .egg-leaf { display: none; } }
-.d-card.prompt-card, .prompt-card { box-shadow: inset 0 0 0 1.5px #F3C98F, var(--shadow); background: #FFFBF3; }
+.d-card.prompt-card, .prompt-card { box-shadow: inset 0 0 0 1.5px #EBD48A; background: #FDF9EE; }
 .prompt-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
 .prompt-head i { font-size: 22px; color: var(--orange); margin-top: 1px; }
 .prompt-head strong { display: block; font-size: 14px; font-weight: 600; }
@@ -278,10 +299,10 @@ td.wrap { white-space: normal; min-width: 180px; }
 @media (max-width: 1500px) { th, td { padding-left: 12px; padding-right: 12px; } }
 tbody tr:last-child td { border-bottom: none; }
 tbody tr { transition: background .12s; }
-tbody tr:hover td { background: #FAFBFA; }
+tbody tr:hover td { background: #FCFAF8; }
 tr.is-inactive td, tr.is-inactive .name-link { color: var(--text-3); }
 .empty { text-align: center; color: var(--text-3); padding: 36px 18px; white-space: normal; }
-.empty i { display: block; font-size: 28px; margin-bottom: 8px; color: #B9C1B9; }
+.empty i { display: block; font-size: 28px; margin-bottom: 8px; color: #CFC4CB; }
 
 .name-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .flag-btn { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 14px; flex-shrink: 0; opacity: 0; transition: opacity .15s, background .15s, color .15s; }
@@ -293,7 +314,7 @@ tr:hover .flag-btn, .flag-btn:focus-visible { opacity: 1; }
 .drawer-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
 .flag-toggle.on { color: var(--red); }
 .flag-toggle.on:hover { background: var(--red-bg); }
-.flag-card { box-shadow: inset 0 0 0 1.5px #F2C4C0; }
+.flag-card { box-shadow: inset 0 0 0 1.5px #E2BFCC; }
 #dGroupPrompt:empty { display: none; }
 .flag-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; min-height: 30px; }
 .flag-head i { color: var(--red); font-size: 18px; }
@@ -308,9 +329,9 @@ tr:hover .flag-btn, .flag-btn:focus-visible { opacity: 1; }
 .meta > .m-shrink { flex-shrink: 1; }
 .name-link:hover { color: var(--sage-strong); text-decoration: underline; text-underline-offset: 3px; }
 .meta { font-size: 11.5px; color: var(--text-3); margin-top: 2px; display: flex; align-items: center; gap: 6px; }
-.meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #C3CAC3; flex-shrink: 0; }
+.meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #CFC4CB; flex-shrink: 0; }
 .muted { color: var(--text-3); }
-.tag { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 6px; background: var(--surface-3); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--surface-3); color: var(--text); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .tag.t-orange { color: var(--orange); background: var(--orange-bg); }
 .badge { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
 .badge i { font-size: 14px; }
@@ -346,14 +367,14 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .week-sum { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 12px; border-radius: var(--r-md); background: var(--green-bg); color: var(--green); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .week-sum[hidden] { display: none; }
 .week-sum .ws-ic { font-size: 18px; line-height: 1; }
-.week-sum .ws-sep { width: 1px; height: 14px; background: #BFD6C1; }
-.week-sum .ws-muted { font-weight: 500; color: #4E7A55; }
-.week-sum .icon-btn { width: 28px; height: 28px; color: #4E7A55; }
+.week-sum .ws-sep { width: 1px; height: 14px; background: #D3E2BC; }
+.week-sum .ws-muted { font-weight: 500; color: var(--green); }
+.week-sum .icon-btn { width: 28px; height: 28px; color: var(--green); }
 .week-sum .icon-btn:hover { background: rgba(255,255,255,.6); }
 .end-alert { display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px 0 12px; border-radius: var(--r-md); background: var(--orange-bg); color: var(--orange); font-size: 13px; font-weight: 600; white-space: nowrap; transition: background .15s, box-shadow .15s; }
 .end-alert i { font-size: 18px; }
 .end-alert .ph-caret-right { font-size: 14px; margin-left: 2px; transition: transform .15s; }
-.end-alert:hover { box-shadow: inset 0 0 0 1.5px #F3C98F; }
+.end-alert:hover { box-shadow: inset 0 0 0 1.5px #EBD48A; }
 .end-alert:hover .ph-caret-right { transform: translateX(2px); }
 .end-alert[hidden] { display: none; }
 .week-warn { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: var(--r-md); background: var(--yellow-bg); color: var(--yellow); font-size: 13px; font-weight: 500; }
@@ -365,22 +386,22 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .flow-th, .diet-th { width: 176px; }
 /* ikon sütunu kartın sağına sabit: tablo dar ekranda kaysa da hep görünür */
 #view-weekly th.acts-th, #view-weekly td.acts-td { position: sticky; right: 0; z-index: 1; background: var(--surface); width: 1%; }
-#view-weekly tbody tr:hover td.acts-td { background: #FAFBFA; }
-#view-weekly .acts-td::before, #view-weekly .acts-th::before { content: ''; position: absolute; top: 0; bottom: -1px; left: -16px; width: 16px; background: linear-gradient(to left, rgba(40,50,40,.07), rgba(40,50,40,0)); opacity: 0; transition: opacity .2s; pointer-events: none; }
+#view-weekly tbody tr:hover td.acts-td { background: #FCFAF8; }
+#view-weekly .acts-td::before, #view-weekly .acts-th::before { content: ''; position: absolute; top: 0; bottom: -1px; left: -16px; width: 16px; background: linear-gradient(to left, rgba(53,30,41,.06), rgba(53,30,41,0)); opacity: 0; transition: opacity .2s; pointer-events: none; }
 #view-weekly .table-card.more-right .acts-td::before, #view-weekly .table-card.more-right .acts-th::before { opacity: 1; }
 #view-weekly td.wrap { min-width: 150px; }
 #view-weekly .note-edit { min-width: 130px; }
 .flow { display: flex; align-items: center; width: 140px; }
 .dflow { position: relative; display: flex; align-items: center; width: 140px; }
 .fl-drop-clip { position: fixed; z-index: 60; overflow: hidden; pointer-events: none; }
-.fl-drop { position: absolute; width: 20px; height: 10px; color: var(--green); pointer-events: none; transform-origin: 15px 5px; filter: drop-shadow(0 1px 1.5px rgba(40,60,40,.2)); }
+.fl-drop { position: absolute; width: 20px; height: 10px; color: var(--green); pointer-events: none; transform-origin: 15px 5px; }
 .fl-drop svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .dt-a { flex: 1; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; transition: box-shadow .15s; }
 .dt-a i { font-size: 15px; }
 .dt-wait { background: transparent; color: var(--text-3); font-weight: 500; box-shadow: inset 0 0 0 1px var(--line); }
 .dt-wait:hover { color: var(--text-2); }
 .dt-prep { background: var(--orange-bg); color: var(--orange); }
-.dt-prep:hover { box-shadow: inset 0 0 0 1.5px #F2C99A; }
+.dt-prep:hover { box-shadow: inset 0 0 0 1.5px #F5C3A3; }
 .dt-sent { background: var(--green-bg); color: var(--green); }
 .dt-cancel { background: transparent; color: var(--text-3); font-weight: 500; text-decoration: line-through; }
 .fl-a { height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 0; transition: background .15s, box-shadow .15s, filter .15s; }
@@ -389,14 +410,14 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .st-waiting { background: var(--surface-2); color: var(--text); }
 .st-waiting:hover { box-shadow: inset 0 0 0 1.5px var(--line); }
 .st-ok { background: var(--green-bg); color: var(--green); }
-.st-ok:hover { box-shadow: inset 0 0 0 1.5px #BFDDC3; }
-.st-cancel:hover { box-shadow: inset 0 0 0 1.5px #F0C4C0; }
+.st-ok:hover { box-shadow: inset 0 0 0 1.5px #D3E5B6; }
+.st-cancel:hover { box-shadow: inset 0 0 0 1.5px #E2BFCC; }
 .st-cancel { background: var(--red-bg); color: var(--red); }
 .wk-acts { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .wk-conf { color: var(--text-3); }
 .wk-conf:hover:not(:disabled) { background: var(--yellow-bg); color: var(--yellow); }
-.wk-conf.on { background: var(--yellow-bg); color: var(--yellow); box-shadow: inset 0 0 0 1px #F3DD9B; }
-.wk-conf.on:hover { background: #FBE8B4; color: var(--yellow); }
+.wk-conf.on { background: var(--yellow-bg); color: var(--yellow); box-shadow: inset 0 0 0 1px #EBD48A; }
+.wk-conf.on:hover { background: #F3E5BA; color: var(--yellow); }
 .wk-conf.busy { cursor: wait; }
 .flow-menu { min-width: 290px; }
 .menu-item.current { background: var(--surface-2); }
@@ -404,8 +425,8 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .menu-sep { height: 1px; background: var(--line); margin: 5px 6px; }
 .draft-btn { height: 26px; padding: 0 9px; border-radius: 6px; background: var(--surface-3); color: var(--text-2); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: background .15s, color .15s; }
 .draft-btn i { font-size: 13px; }
-.draft-btn .draft-dot { width: 7px; height: 7px; border-radius: 50%; background: #9AA39A; }
-.draft-btn .draft-sep { width: 1px; height: 12px; background: #C9CFC8; }
+.draft-btn .draft-dot { width: 7px; height: 7px; border-radius: 50%; background: #A99BA4; }
+.draft-btn .draft-sep { width: 1px; height: 12px; background: #D9D1D6; }
 .draft-btn:hover { background: var(--green-bg); color: var(--green); }
 .draft-btn:disabled { opacity: .6; cursor: wait; }
 .week-warn.conflict { background: var(--red-bg); color: var(--red); }
@@ -454,9 +475,9 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 /* ---------- Detay paneli ---------- */
 .drawer-layer { position: fixed; inset: 0; z-index: 900; display: none; }
 .drawer-layer.open { display: block; }
-.drawer-overlay { position: absolute; inset: 0; background: rgba(28,34,29,0.28); animation: fade .2s ease; }
+.drawer-overlay { position: absolute; inset: 0; background: rgba(53,30,41,0.26); animation: fade .2s ease; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-.drawer { position: absolute; top: 0; right: 0; height: 100%; width: min(580px, 100vw); background: var(--page); box-shadow: -10px 0 40px rgba(31,39,33,0.12); display: flex; flex-direction: column; animation: slideIn .25s cubic-bezier(.2,.8,.2,1); }
+.drawer { position: absolute; top: 0; right: 0; height: 100%; width: min(580px, 100vw); background: var(--page); box-shadow: -10px 0 40px rgba(53,30,41,0.12); display: flex; flex-direction: column; animation: slideIn .25s cubic-bezier(.2,.8,.2,1); }
 @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .drawer-head { background: var(--surface); padding: 22px 24px 0; border-bottom: 1px solid var(--line); flex-shrink: 0; }
 .drawer-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -482,7 +503,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .seg { display: flex; background: var(--surface-2); border-radius: var(--r-sm); padding: 3px; gap: 2px; box-shadow: inset 0 0 0 1px var(--line); }
 .seg button { flex: 1; height: 32px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--text-2); white-space: nowrap; padding: 0 8px; transition: background .15s, color .15s; }
 .seg button:hover { color: var(--text); }
-.seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(31,39,33,0.12); }
+.seg button.active { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
 .select-btn { height: 38px; width: 100%; padding: 0 12px; border-radius: var(--r-sm); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; text-align: left; }
 .select-btn:hover { background: var(--surface-2); }
 .select-btn em { font-style: normal; color: var(--text-3); font-size: 12px; margin-left: 6px; }
@@ -613,7 +634,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .end-row.overdue .end-month { color: var(--orange); font-weight: 600; }
 .end-bar { height: 10px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
 .end-bar div { height: 100%; background: var(--sage); border-radius: 0 4px 4px 0; }
-.end-row.overdue .end-bar div { background: var(--orange); }
+.end-row.overdue .end-bar div { background: var(--coral); }
 .end-count { font-size: 14px; font-weight: 600; text-align: right; white-space: nowrap; }
 .end-count small { font-size: 12px; color: var(--text-3); font-weight: 500; }
 .end-names { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
@@ -645,7 +666,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .note-line { font-size: 12px; color: var(--text-3); display: flex; gap: 6px; align-items: center; margin-top: 10px; }
 
 /* ---------- Modal, toast, tooltip ---------- */
-.modal-layer { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(28,34,29,0.32); animation: fade .15s ease; }
+.modal-layer { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(53,30,41,0.3); animation: fade .15s ease; }
 .modal { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-pop); width: min(460px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; animation: pop .18s ease; }
 .modal.wide { width: min(640px, 100%); }
 .modal-body { padding: 24px 24px 8px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
@@ -664,7 +685,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .msg-text { min-height: 180px; font-size: 13.5px; }
 .ph-chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
 .ph-chip { height: 28px; padding: 0 9px; border-radius: 6px; background: var(--sage-soft); color: var(--sage-strong); font-size: 12px; font-weight: 600; }
-.ph-chip:hover { background: #DCE6DB; }
+.ph-chip:hover { background: #EBDCE1; }
 .preview { background: var(--surface-2); border-radius: var(--r-sm); padding: 12px 14px; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text); }
 .app-sig { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-3); user-select: none; }
 .app-sig [data-sig-ver] { cursor: default; }
@@ -677,7 +698,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .toasts { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 1300; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .toast { background: var(--text); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 9px; box-shadow: var(--shadow-pop); animation: toastIn .2s ease; max-width: min(560px, calc(100vw - 32px)); }
 .toast i { font-size: 18px; flex-shrink: 0; }
-.toast.ok i { color: #8FD3A0; } .toast.warn i { color: #FFC65C; } .toast.error i { color: #FF8E8E; }
+.toast.ok i { color: var(--lime); } .toast.warn i { color: var(--marigold); } .toast.error i { color: var(--coral); }
 .toast.out { animation: toastOut .2s ease forwards; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
@@ -726,6 +747,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
             </div>
         </div>
         <div class="kpi-grid" id="kpis"></div>
+        <div class="insight card" id="insight" hidden></div>
         <div class="today-strip card" id="todayStrip" hidden></div>
 
         <div class="section-head">
@@ -1372,11 +1394,11 @@ function askPackageStart(p) {
     let picked = defaultPackageStart(p), fp = null;
     const info = () => `<strong>${fmtDate(picked)}</strong> – <strong>${fmtDate(addMonthsISO(picked, 1))}</strong>`;
     return openModal({
-        title: 'Paket başlangıcı', icon: 'ph-calendar-plus', tone: 't-sage', cls: 'pkg-modal',
+        title: 'Aylık paket başlangıcı', icon: 'ph-calendar-plus', tone: 't-sage', cls: 'pkg-modal',
         html: `<p class="modal-text">${esc(p.name)} için 1 aylık paket hangi gün başlıyor?</p>
             <div class="pkg-cal"><input type="text" data-pkgdate hidden></div>
             <p class="pkg-range" data-pkginfo>${info()}</p>`,
-        actions: [{ label: 'Vazgeç', kind: 'secondary', value: null }, { label: 'Paketi ekle', kind: 'primary', value: 'ok', onClick: () => { if (fp) fp.destroy(); } }],
+        actions: [{ label: 'Vazgeç', kind: 'secondary', value: null }, { label: 'Aylık paketi ekle', kind: 'primary', value: 'ok', onClick: () => { if (fp) fp.destroy(); } }],
         dismissValue: null,
         onOpen: l => {
             if (typeof flatpickr === 'undefined') return;
@@ -1464,7 +1486,7 @@ let settings = normalizeSettings(loadObj('diyetSettings'));
 
 const state = {
     view: 'dashboard',
-    sort: { db: { field: 'name', dir: 'asc' }, weekly: { field: 'name', dir: 'asc' }, cancel: { field: 'date', dir: 'desc' } },
+    sort: { db: { field: 'name', dir: 'asc' }, weekly: { field: 'weeklyDate', dir: 'asc' }, cancel: { field: 'date', dir: 'desc' } },
     db: { q: '', status: 'all', comm: 'all', flag: false, ext: false },
     weekly: { q: '', filter: 'all' },
     cancel: { q: '' },
@@ -1763,12 +1785,140 @@ function renderToday() {
 }
 window.addEventListener('resize', () => { const r = document.querySelector('.today-row'); if (r) r.dispatchEvent(new Event('scroll')); });
 
+// =================== Ayın ve günün notu ===================
+// Geçmiş verilerden: aylık "takipteki hasta" yükü (ilk görüşme – süreç sonu aralığı) ve gün bazında görüşme dağılımı.
+// Aylık not kapatılırsa o ay bir daha çıkmaz; günlük not kapatılırsa o gün çıkmaz.
+const MONTHS_LOC = ['Ocak\'ta', 'Şubat\'ta', 'Mart\'ta', 'Nisan\'da', 'Mayıs\'ta', 'Haziran\'da', 'Temmuz\'da', 'Ağustos\'ta', 'Eylül\'de', 'Ekim\'de', 'Kasım\'da', 'Aralık\'ta'];
+const DAYS_ADV = ['Pazarları', 'Pazartesileri', 'Salıları', 'Çarşambaları', 'Perşembeleri', 'Cumaları', 'Cumartesileri'];
+const monthKeyOf = iso => iso.slice(0, 7);
+const addDaysISO = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return toISODateLocal(new Date(y, m - 1, d + n)); };
+function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}`; }
+const monthEndISO = key => { const [y, m] = key.split('-').map(Number); return `${key}-${pad2(new Date(Date.UTC(y, m, 0)).getUTCDate())}`; };
+// O ay süreci devam eden hasta sayısı (bu ay ve sonrası için takibi sonlananlar sayılmaz)
+function monthLoad(key, cur) {
+    const s = key + '-01', e = monthEndISO(key);
+    return patients.filter(p => {
+        const f = normalizeDate(p.firstDate);
+        if (!f || f > e || programEndOf(p) < s) return false;
+        return key < cur || p.status !== 'Takip Sonlandı';
+    }).length;
+}
+function monthlyInsight() {
+    const today = todayISO(), cur = monthKeyOf(today), prevKey = shiftMonth(cur, -1);
+    const firsts = patients.map(p => normalizeDate(p.firstDate)).filter(Boolean).sort();
+    if (!firsts.length) return null;
+    const startKey = monthKeyOf(firsts[0]);
+    // Verinin ilk 5 ayı eksik sayılır (o tarihten önce başlayıp süreci devam edenler listede yok), karşılaştırmaya girmez
+    const fullFrom = shiftMonth(startKey, 5);
+    const past = [];
+    for (let i = 1; i <= 11; i++) { const k = shiftMonth(cur, -i); if (k < fullFrom) break; past.push({ key: k, n: monthLoad(k, cur) }); }
+    if (past.length < 3) return null;                        // en az 3 geçmiş ay olmadan yorum yok
+    const n = monthLoad(cur, cur), prev = past[0].n;
+    const all = [...past.map(x => x.n), n], span = all.length;
+    const winTxt = span >= 12 ? 'son 12 ayın' : `son ${span} ayın`;
+    const monName = MONTHS_LONG[+cur.slice(5) - 1], prevLoc = MONTHS_LOC[+prevKey.slice(5) - 1];
+    const diff = prev ? (n - prev) / prev * 100 : 0;
+    let tone, icon, main, sub;
+    if (span >= 6 && n === Math.max(...all) && n > Math.min(...all)) {
+        tone = 'busy'; icon = 'ph-trend-up';
+        main = `${monName}, ${winTxt} en yoğun ayı: ${n} hasta takipte.`;
+        sub = 'Yoğun bir ay seni bekliyor; molaları atlama, hepsinin üstesinden gelirsin 💪';
+    } else if (span >= 6 && n === Math.min(...all) && n < Math.max(...all)) {
+        tone = 'calm'; icon = 'ph-leaf';
+        main = `${monName}, ${winTxt} en sakin ayı: ${n} hasta takipte.`;
+        sub = 'Biraz nefes alabileceğin bir ay; ertelediğin işler için iyi bir zaman 🌿';
+    } else if (diff >= 10) {
+        tone = 'busy'; icon = 'ph-trend-up';
+        main = `Bu ay geçen aya göre ${fmtPct(diff)} daha yoğun: ${n} hasta takipte, ${prevLoc} ${prev} hastaydı.`;
+        sub = 'Hasta sayının artması emeğinin karşılığı; tempoyu kendine göre ayarla 💪';
+    } else if (diff <= -10) {
+        tone = 'calm'; icon = 'ph-trend-down';
+        main = `Bu ay geçen aya göre ${fmtPct(-diff)} daha sakin: ${n} hasta takipte, ${prevLoc} ${prev} hastaydı.`;
+        sub = 'Yükün biraz hafifliyor; kendine de zaman ayır 🌿';
+    } else {
+        tone = 'even'; icon = 'ph-equals';
+        const avg = all.reduce((a, b) => a + b, 0) / span;
+        main = `Bu ay geçen ayla benzer yoğunlukta: ${n} hasta takipte.`;
+        sub = `${winTxt.charAt(0).toUpperCase() + winTxt.slice(1)} ortalaması ${fmtNum(avg, 1)} hasta.`;
+    }
+    // Mevsimsellik: geçen yılın aynı ayında kaç yeni hasta başlamıştı (en az 13 aylık veri varsa)
+    const lyKey = shiftMonth(cur, -12);
+    if (lyKey >= startKey) {
+        const newIn = k => firsts.filter(f => monthKeyOf(f) === k).length;
+        const ly = newIn(lyKey), yr = []; for (let i = 1; i <= 12; i++) yr.push(newIn(shiftMonth(cur, -i)));
+        const avgNew = yr.reduce((a, b) => a + b, 0) / 12, loc = MONTHS_LOC[+cur.slice(5) - 1];
+        if (avgNew >= 1 && ly >= avgNew * 1.25) sub += ` Geçen yıl ${loc} ${ly} yeni hasta başlamıştı, yılın en hareketli aylarındandı.`;
+        else if (avgNew >= 1 && ly <= avgNew * 0.75) sub += ` Geçen yıl ${loc} yalnızca ${ly} yeni hasta başlamıştı.`;
+    }
+    return { tone, icon, main, sub };
+}
+function dailyInsight() {
+    const today = todayISO(), mon = weekStart(today);
+    const week = Array.from({ length: 7 }, (_, i) => addDaysISO(mon, i));
+    const active = patients.filter(p => p.status === 'Aktif' && p.weeklyDate && p.weeklyOpStatus !== 'İptal');
+    const per = week.map(d => active.filter(p => p.weeklyDate === d).length);
+    const ti = week.indexOf(today), tn = per[ti];
+    if (!tn) return null;                                     // görüşme yoksa "Bugün" kartı zaten söylüyor
+    const others = per.filter((_, i) => i !== ti && per[i] > 0);
+    if (tn >= 3 && others.length && tn > Math.max(...others)) return `Bugün bu haftanın en yoğun günü: ${tn} görüşme. Kolay gelsin 💪`;
+    // Geçmiş kayıtlardan gün bazında ortalama (en az 4 haftalık, 20 görüşmelik veri)
+    const done = history.filter(h => h.type === 'completed' && h.date).map(h => h.date);
+    if (done.length >= 20) {
+        const sorted = done.slice().sort(), weeks = Math.max(1, Math.round((Date.parse(sorted[sorted.length - 1]) - Date.parse(weekStart(sorted[0]))) / 6048e5) + 1);
+        if (weeks >= 4) {
+            const avg = [0, 0, 0, 0, 0, 0, 0]; done.forEach(d => avg[new Date(d + 'T12:00:00').getDay()]++);
+            const work = [1, 2, 3, 4, 5, 6].filter(i => avg[i] > 0), wd = new Date(today + 'T12:00:00').getDay();
+            if (work.length >= 3) {
+                const best = work.reduce((a, b) => avg[b] > avg[a] ? b : a), low = work.reduce((a, b) => avg[b] < avg[a] ? b : a);
+                if (wd === best && avg[best] / weeks >= 1.5) return `${DAYS_ADV[wd]} genelde haftanın en yoğun günü oluyor: ortalama ${fmtNum(avg[best] / weeks, 1)} görüşme.`;
+                if (wd === low && best !== low) return `${DAYS_ADV[wd]} genelde daha sakin geçiyor: ortalama ${fmtNum(avg[low] / weeks, 1)} görüşme 🌿`;
+            }
+        }
+    }
+    if (tn <= 2 && others.length && Math.max(...others) >= tn + 3) return `Bugün haftanın sakin günlerinden: ${tn} görüşme 🌿`;
+    const doneWeek = active.filter(p => p.weeklyOpStatus === 'Tamamlandı' && week.includes(p.weeklyDate)).length;
+    const lastDay = Math.max(...per.map((c, i) => c ? i : -1));
+    if (ti === lastDay && doneWeek >= 5) return `Haftanın son görüşme günü; bu hafta şimdiye kadar ${doneWeek} görüşme tamamlandı, harika gidiyor.`;
+    return null;
+}
+function insightHide() { try { return JSON.parse(localStorage.getItem('diyetInsightHide') || '{}'); } catch { return {}; } }
+let lastInsightHtml = '';
+function renderInsight() {
+    const el = document.getElementById('insight');
+    if (!el) return;
+    const today = todayISO(), hide = insightHide();
+    const m = hide.month === monthKeyOf(today) ? null : monthlyInsight();
+    const d = hide.day === today ? null : dailyInsight();
+    if (!m && !d) { el.hidden = true; lastInsightHtml = ''; return; }
+    const tone = m ? m.tone : 'day', icon = m ? m.icon : 'ph-sun';
+    // Tek satır: kalın ana cümle + soluk ikinci kısım (günün notu varsa o, yoksa aylık açıklama); tamamı üstüne gelince
+    const first = m ? m.main : d, rest = m ? (d || m.sub) : '';
+    const full = [m && m.main, m && m.sub, d].filter(Boolean).join(' · ');
+    const html = `<div class="ins-icon"><i class="ph ${icon}"></i></div>
+        <div class="ins-text" title="${esc(full)}"><b>${esc(first)}</b>${rest ? `<span class="ins-sep">·</span><span class="ins-rest">${esc(rest)}</span>` : ''}</div>
+        <button class="icon-btn ins-close" data-act="insight-close" title="${m ? 'Kapat: bu ayın notu bu ay bir daha çıkmaz' : 'Kapat: bugün bir daha çıkmaz'}"><i class="ph ph-x"></i></button>`;
+    el.className = `insight card ins-${tone}`;
+    if (html === lastInsightHtml && !el.hidden) return;
+    const wasHidden = el.hidden;
+    el.innerHTML = html; lastInsightHtml = html; el.hidden = false;
+    if (wasHidden && !reducedMotion()) el.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+}
+function closeInsight() {
+    const today = todayISO(), h = insightHide();
+    h.month = monthKeyOf(today); h.day = today;
+    localStorage.setItem('diyetInsightHide', JSON.stringify(h));
+    const el = document.getElementById('insight');
+    const done = () => renderInsight();
+    if (el && !reducedMotion()) el.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: 200 }).finished.then(done, done); else done();
+}
+
 function renderAll() {
     renderEndAlert();
     renderToday();
     setTimeout(() => { checkMilestones(); celebrateWeekDone(); }, 0);
     updateBulkCount();
     renderKpis();
+    renderInsight();
     renderDB();
     renderWeekly();
     renderCancel();
@@ -1896,7 +2046,7 @@ function renderDB() {
             <td>${fmtDate(p.latestDate)}</td>
             <td>${esc(p.commType || 'Online')}</td>
             <td><select class="pill-select" data-field="status">${options(STATUSES, p.status)}</select></td>
-            <td><span class="tag ${inProgram(p) && programEndOf(p) < todayISO() ? 't-orange' : ''}" ${inProgram(p) ? `title="Süreç sonu: ${fmtDate(programEndOf(p))}${(p.packages || []).length ? ` (${p.packages.length} paket)` : ''}"` : ''}>${treatmentLabel(p.firstDate)}</span></td>
+            <td><span class="tag ${inProgram(p) && programEndOf(p) < todayISO() ? 't-orange' : ''}" ${inProgram(p) ? `title="Süreç sonu: ${fmtDate(programEndOf(p))}${(p.packages || []).length ? ` (${p.packages.length} aylık paket)` : ''}"` : ''}>${treatmentLabel(p.firstDate)}</span></td>
             <td><button class="icon-btn" data-act="row-menu" data-id="${p.id}" title="İşlemler"><i class="ph ph-dots-three-vertical"></i></button></td>
         </tr>`).join('');
     tbody.querySelectorAll('.pill-select').forEach(setTone);
@@ -2194,10 +2344,10 @@ function animateActs(el, prev) {
     }
     if (prev.conf !== el.dataset.conf) {
         const c = el.querySelector('.wk-conf'), on = el.dataset.conf === '1';
-        c.animate(on ? [{ transform: 'scale(.7)', backgroundColor: 'rgba(255,243,212,0)' }, { transform: 'scale(1.15)', offset: .55 }, { transform: 'scale(1)' }] : [{ transform: 'scale(.85)', backgroundColor: '#FFF3D4' }, { transform: 'scale(1)' }], { duration: 420, easing: ease });
+        c.animate(on ? [{ transform: 'scale(.7)', backgroundColor: 'rgba(247,239,215,0)' }, { transform: 'scale(1.15)', offset: .55 }, { transform: 'scale(1)' }] : [{ transform: 'scale(.85)', backgroundColor: '#F7EFD7' }, { transform: 'scale(1)' }], { duration: 420, easing: ease });
         const i = c.querySelector('i');
         if (on && i) i.animate([{ transform: 'rotate(-14deg)' }, { transform: 'rotate(8deg)', offset: .5 }, { transform: 'none' }], { duration: 460, delay: 80, easing: 'ease-out' });
-        if (on) c.animate([{ boxShadow: '0 0 0 0 rgba(232,185,49,.55)' }, { boxShadow: '0 0 0 9px rgba(232,185,49,0)' }], { duration: 750, delay: 120, easing: 'ease-out', composite: 'add' });
+        if (on) c.animate([{ boxShadow: '0 0 0 0 rgba(232,200,90,.6)' }, { boxShadow: '0 0 0 9px rgba(232,200,90,0)' }], { duration: 750, delay: 120, easing: 'ease-out', composite: 'add' });
     }
 }
 // Damla: Tamamlandı kutusundan çıkar, kavis çizerek diyete gider; varınca diyet "Hazırlanacak" olur
@@ -2214,7 +2364,7 @@ function animateDrop(fEl, dEl, prev) {
     dEl.appendChild(g);
     g.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 90, delay: ARRIVE - 50, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
     b.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'scale(1.05)', offset: .55 }, { opacity: 1, transform: 'none' }], { duration: 420, delay: ARRIVE + 30, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'backwards' });
-    b.animate([{ boxShadow: '0 0 0 0 rgba(214,120,40,.45)' }, { boxShadow: '0 0 0 9px rgba(214,120,40,0)' }], { duration: 750, delay: ARRIVE + 40, easing: 'ease-out' });
+    b.animate([{ boxShadow: '0 0 0 0 rgba(247,162,120,.55)' }, { boxShadow: '0 0 0 9px rgba(247,162,120,0)' }], { duration: 750, delay: ARRIVE + 40, easing: 'ease-out' });
     // damlanın yolu: kutunun sağ kenarından diyet kutusunun ikonuna, dümdüz
     const x0 = ar.right - 9, y0 = ar.top + ar.height / 2, x1 = br.left + 26, y1 = br.top + br.height / 2;
     const dx = x1 - x0, dy = y1 - y0, N = 16;
@@ -2240,7 +2390,7 @@ function animateDrop(fEl, dEl, prev) {
     clip.appendChild(drop);
     document.body.appendChild(clip);
     drop.animate(frames, { duration: TRAVEL, delay: START, easing: 'linear', fill: 'both' });
-    drop.animate([{ color: '#2F8A48' }, { color: '#2F8A48', offset: .74 }, { color: '#E07A2C', offset: .86 }, { color: '#E07A2C' }], { duration: TRAVEL, delay: START, fill: 'both' })
+    drop.animate([{ color: '#64796F' }, { color: '#64796F', offset: .74 }, { color: '#F7A278', offset: .86 }, { color: '#F7A278' }], { duration: TRAVEL, delay: START, fill: 'both' })
         .finished.then(() => clip.remove(), () => clip.remove());
     // kutudan çıkarken küçük bir esneme
     a.animate([{ transform: 'none' }, { transform: 'scaleX(1.03)', offset: .4 }, { transform: 'none' }], { duration: 300, delay: START - 60, easing: 'ease-out' });
@@ -2411,7 +2561,7 @@ function drawerGeneral(p) {
     const a = apptInfo(p);
     return `
     ${programDue(p) ? `<div class="d-card prompt-card">
-        <div class="prompt-head"><i class="ph ph-hourglass-high"></i><div><strong>${(p.packages || []).length ? 'Paket' : `${PROGRAM_MONTHS} aylık süreç`} bu ay ${endWord(p)}</strong><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))} · ${(p.packages || []).length ? 'paket' : 'süreç'} sonu ${fmtDate(programEndOf(p))}</span></div></div>
+        <div class="prompt-head"><i class="ph ph-hourglass-high"></i><div><strong>${(p.packages || []).length ? 'Aylık paket' : `${PROGRAM_MONTHS} aylık süreç`} bu ay ${endWord(p)}</strong><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))} · ${(p.packages || []).length ? 'aylık paket' : 'süreç'} sonu ${fmtDate(programEndOf(p))}</span></div></div>
         <div class="seg"><button data-act="program-choice" data-val="end">Takibi sonlandır</button><button data-act="program-choice" data-val="extend">1 ay uzat</button></div>
     </div>` : ''}
     ${p.flag ? `<div class="d-card flag-card">
@@ -2465,10 +2615,10 @@ function processCardHtml(p) {
     const state = (a, b) => b < today ? '<span class="pkg-state done">Bitti</span>' : a > today ? '<span class="pkg-state next">Başlayacak</span>' : '<span class="pkg-state now">Devam ediyor</span>';
     const pk = packagesOf(p);
     return `<div class="d-card">
-        <div class="d-card-title">Süreç ve paketler<button class="btn secondary small" data-act="pkg-add"><i class="ph ph-plus"></i>Paket ekle</button></div>
+        <div class="d-card-title">Süreç ve aylık paketler<button class="btn secondary small" data-act="pkg-add"><i class="ph ph-plus"></i>Aylık paket ekle</button></div>
         <div class="pkg-list">
             <div class="pkg-row"><div class="pkg-name">${PROGRAM_MONTHS} aylık süreç</div><div class="pkg-dates">${fmtDate(first)} – ${fmtDate(programEnd(first))}</div>${state(first, programEnd(first))}<span class="pkg-act"></span></div>
-            ${pk.map((k, i) => `<div class="pkg-row"><div class="pkg-name">${i + 1}. paket <small>1 ay</small></div><div class="pkg-dates">${fmtDate(k.start)} – ${fmtDate(k.end)}</div>${state(k.start, k.end)}<button class="icon-btn pkg-act" data-act="pkg-del" data-pkg="${k.id}" title="Paketi sil"><i class="ph ph-trash"></i></button></div>`).join('')}
+            ${pk.map((k, i) => `<div class="pkg-row"><div class="pkg-name">${i + 1}. aylık paket</div><div class="pkg-dates">${fmtDate(k.start)} – ${fmtDate(k.end)}</div>${state(k.start, k.end)}<button class="icon-btn pkg-act" data-act="pkg-del" data-pkg="${k.id}" title="Aylık paketi sil"><i class="ph ph-trash"></i></button></div>`).join('')}
         </div>
     </div>`;
 }
@@ -2616,15 +2766,15 @@ function lineChartSVG(pts, unit) {
     lo = ticks[0]; hi = ticks[ticks.length - 1];
     const X = t => L + (t - x0) / (x1 - x0) * (W - L - R);
     const Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-    const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#E9ECE8" stroke-width="1"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="#8E988E">${fmtNum(t)}</text>`).join('');
+    const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#EEE9EC" stroke-width="1"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="#7E6B77">${fmtNum(t)}</text>`).join('');
     const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(xs[i]).toFixed(1)},${Y(p.value).toFixed(1)}`).join(' ');
     const area = `${path} L${X(xs[xs.length - 1]).toFixed(1)},${H - B} L${X(xs[0]).toFixed(1)},${H - B} Z`;
-    const dots = pts.map((p, i) => `<circle class="ln-dot" cx="${X(xs[i])}" cy="${Y(p.value)}" r="4" fill="${i === pts.length - 1 ? '#5D785C' : '#fff'}" stroke="#5D785C" stroke-width="2"/>`).join('');
+    const dots = pts.map((p, i) => `<circle class="ln-dot" cx="${X(xs[i])}" cy="${Y(p.value)}" r="4" fill="${i === pts.length - 1 ? '#A13D63' : '#fff'}" stroke="#A13D63" stroke-width="2"/>`).join('');
     const hits = pts.map((p, i) => `<circle cx="${X(xs[i])}" cy="${Y(p.value)}" r="12" fill="transparent" data-tip="${fmtDate(p.date)} · ${fmtNum(p.value, 2)} ${unit}"/>`).join('');
-    const xl = `<text x="${X(xs[0])}" y="${H - 6}" font-size="11" fill="#8E988E" text-anchor="start">${fmtDateShort(pts[0].date)}</text><text x="${X(xs[xs.length - 1])}" y="${H - 6}" font-size="11" fill="#8E988E" text-anchor="end">${fmtDateShort(pts[pts.length - 1].date)}</text>`;
+    const xl = `<text x="${X(xs[0])}" y="${H - 6}" font-size="11" fill="#7E6B77" text-anchor="start">${fmtDateShort(pts[0].date)}</text><text x="${X(xs[xs.length - 1])}" y="${H - 6}" font-size="11" fill="#7E6B77" text-anchor="end">${fmtDateShort(pts[pts.length - 1].date)}</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ölçüm grafiği">
-        <defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E2EAE1"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
-        ${grid}<path class="ln-area" d="${area}" fill="url(#ga)"/><path class="ln" d="${path}" fill="none" stroke="#5D785C" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${xl}${hits}</svg>`;
+        
+        ${grid}<path class="ln-area" d="${area}" fill="#F7EFF3"/><path class="ln" d="${path}" fill="none" stroke="#A13D63" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${xl}${hits}</svg>`;
 }
 
 // =====================================================================
@@ -2684,11 +2834,9 @@ function renderStats() {
         const key = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
         monthRows.push({ key, label: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`, items: prog.filter(x => ym(x.end) === key).sort((a, b) => a.end.localeCompare(b.end)) });
     }
-    const lastKey = monthRows[monthRows.length - 1].key;
-    const later = prog.filter(x => ym(x.end) > lastKey);
     const maxN = Math.max(1, ...monthRows.map(r => r.items.length), overdue.length);
     const pkgNow = patients.filter(onPackage).length;
-    const nameChips = items => items.map(({ p, end }) => `<button class="end-chip" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)} · ${(p.packages || []).length ? 'paket bitişi' : 'süreç sonu'} ${fmtDate(end)}">${(p.packages || []).length ? '<span class="pkg-dot"></span>' : ''}${esc(firstName(p))}${shortInitial(p)} <small>${fmtDateShort(end)}</small></button>`).join('');
+    const nameChips = items => items.map(({ p, end }) => `<button class="end-chip" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)} · ${(p.packages || []).length ? 'aylık paket bitişi' : 'süreç sonu'} ${fmtDate(end)}">${(p.packages || []).length ? '<span class="pkg-dot"></span>' : ''}${esc(firstName(p))}${shortInitial(p)} <small>${fmtDateShort(end)}</small></button>`).join('');
     const endRow = (label, items, cls = '') => `<div class="end-row ${cls}">
             <div class="end-month">${label}</div>
             <div class="end-bar"><div style="width:${items.length / maxN * 100}%"></div></div>
@@ -2699,7 +2847,7 @@ function renderStats() {
     <div class="card panel" style="margin-top:16px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px">
             <div><div class="panel-title">Süreç bitişleri</div><div class="panel-sub">${PROGRAM_MONTHS} aylık süreç ve 1 aylık paketlerin bitişi · takibi devam eden hastalar</div></div>
-            <div class="end-tags"><span class="mini-tag pkg-tag"><span class="pkg-dot"></span>Paketle devam eden ${pkgNow} kişi</span>${later.length ? `<span class="mini-tag">Sonraki aylarda ${later.length} kişi</span>` : ''}</div>
+            <div class="end-tags"><span class="mini-tag pkg-tag"><span class="pkg-dot"></span>Aylık paketle devam eden ${pkgNow} kişi</span></div>
         </div>
         ${overdue.length ? endRow('Süresi dolmuş', overdue, 'overdue') : ''}
         ${monthRows.map(r => endRow(r.label, r.items, r.key === ym(today) ? 'current' : '')).join('')}
@@ -2723,7 +2871,7 @@ function renderStats() {
     const slot = (W - L - R) / byWeek.length, bw = Math.min(18, slot * 0.3), gap = 2;
     const bar = (x, v, color, tipTxt) => {
         const h = Math.max(0, Y(0) - Y(v));
-        if (!v) return `<rect x="${x}" y="${Y(0) - 1}" width="${bw}" height="1" fill="#DDE2DC"/>`;
+        if (!v) return `<rect x="${x}" y="${Y(0) - 1}" width="${bw}" height="1" fill="#E5E0E6"/>`;
         const r = Math.min(4, h);
         return `<path class="grow-bar" d="M${x},${Y(0)} V${Y(v) + r} Q${x},${Y(v)} ${x + r},${Y(v)} H${x + bw - r} Q${x + bw},${Y(v)} ${x + bw},${Y(v) + r} V${Y(0)} Z" fill="${color}"/>`;
     };
@@ -2731,10 +2879,10 @@ function renderStats() {
         const cx = L + slot * i + slot / 2;
         const label = x.w === thisWeek ? 'Bu hafta' : fmtDateShort(x.w);
         return `${bar(cx - bw - gap / 2, x.done, 'var(--series-1)')}${bar(cx + gap / 2, x.cancel, 'var(--series-2)')}
-            <text x="${cx}" y="${H - 8}" font-size="11" fill="${x.w === thisWeek ? '#1F2721' : '#8E988E'}" font-weight="${x.w === thisWeek ? 600 : 400}" text-anchor="middle">${label}</text>
+            <text x="${cx}" y="${H - 8}" font-size="11" fill="${x.w === thisWeek ? '#351E29' : '#7E6B77'}" font-weight="${x.w === thisWeek ? 600 : 400}" text-anchor="middle">${label}</text>
             <rect x="${L + slot * i}" y="${T}" width="${slot}" height="${H - T - B}" fill="transparent" data-tip="${fmtDateShort(x.w)} haftası · ${x.done} tamamlanan, ${x.cancel} iptal"/>`;
     }).join('');
-    const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#E9ECE8"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="#8E988E">${t}</text>`).join('');
+    const grid = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" stroke="#EEE9EC"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="#7E6B77">${t}</text>`).join('');
     const weekChart = `
     <div class="card panel" style="margin-top:16px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px">
@@ -3263,11 +3411,11 @@ function reviewProgramEnds(list) {
     if (!list.length) return Promise.resolve();
     const choice = {}, starts = {};
     const opts = [['end', 'Takibi sonlandır'], ['extend', '1 ay uzat'], ['later', 'Sonra sor']];
-    const rows = () => list.map(p => `<div class="review-row"><div class="who"><strong>${esc(p.name)}</strong><span class="two-line"><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))}</span>${choice[p.id] === 'extend' && starts[p.id] ? `<span class="pkg-chosen">Paket ${fmtDate(starts[p.id])} – ${fmtDate(addMonthsISO(starts[p.id], 1))}</span>` : `<span>${(p.packages || []).length ? 'Paket' : 'Süreç'} sonu ${fmtDate(programEndOf(p))} · ${endWord(p)}</span>`}</span></div>
+    const rows = () => list.map(p => `<div class="review-row"><div class="who"><strong>${esc(p.name)}</strong><span class="two-line"><span>İlk görüşme ${fmtDate(normalizeDate(p.firstDate))}</span>${choice[p.id] === 'extend' && starts[p.id] ? `<span class="pkg-chosen">Aylık paket ${fmtDate(starts[p.id])} – ${fmtDate(addMonthsISO(starts[p.id], 1))}</span>` : `<span>${(p.packages || []).length ? 'Aylık paket' : 'Süreç'} sonu ${fmtDate(programEndOf(p))} · ${endWord(p)}</span>`}</span></div>
         <div class="seg">${opts.map(([k, l]) => `<button class="${choice[p.id] === k ? 'active' : ''}" data-pid="${p.id}" data-pc="${k}">${l}</button>`).join('')}</div></div>`).join('');
     return openModal({
         title: `Bu ay süreci biten hastalar`, icon: 'ph-hourglass-high', tone: 't-orange', wide: true,
-        html: `<p class="modal-text">Bu hastaların ${PROGRAM_MONTHS} aylık süreci ya da paketi bu ay bitiyor. Takibi sonlandırmak ya da 1 aylık paketle uzatmak ister misiniz? "Sonra sor" dediklerinizin uyarısı ay boyunca ana sayfada durur.</p><div class="review-list" data-prows>${rows()}</div>`,
+        html: `<p class="modal-text">Bu hastaların ${PROGRAM_MONTHS} aylık süreci ya da aylık paketi bu ay bitiyor. Takibi sonlandırmak ya da 1 aylık paketle uzatmak ister misiniz? "Sonra sor" dediklerinizin uyarısı ay boyunca ana sayfada durur.</p><div class="review-list" data-prows>${rows()}</div>`,
         actions: [{ label: 'Kapat', kind: 'secondary', value: 'later' }, { label: 'Kaydet', kind: 'primary', value: 'saved', onClick: () => {
             list.forEach(p => applyProgramChoice(p, choice[p.id] || 'later', starts[p.id]));
             saveData(false); renderAll(); if (state.drawer.id) renderDrawer();
@@ -3798,6 +3946,7 @@ document.addEventListener('click', e => {
             localStorage.setItem('sidebarCollapsed', sb.classList.contains('collapsed'));
             break;
         }
+        case 'insight-close': closeInsight(); break;
         case 'tab': switchView(el.dataset.tab); break;
         case 'open-settings': openSettings(); break;
         case 'add-patient': addPatient(); break;
@@ -3816,7 +3965,7 @@ document.addEventListener('click', e => {
             askPackageStart(p).then(st => {
                 if (!st) return;
                 addPackage(p, st); saveData(); renderAll(); renderDrawer();
-                toast(`${firstName(p)}: paket eklendi (${fmtDate(st)} – ${fmtDate(addMonthsISO(st, 1))})`);
+                toast(`${firstName(p)}: aylık paket eklendi (${fmtDate(st)} – ${fmtDate(addMonthsISO(st, 1))})`);
             });
             break;
         }
@@ -3824,11 +3973,11 @@ document.addEventListener('click', e => {
             const p = patientById(state.drawer.id);
             const k = p && (p.packages || []).find(x => x.id === el.dataset.pkg);
             if (!k) break;
-            confirmModal({ title: 'Paket silinsin mi?', text: `${fmtDate(k.start)} – ${fmtDate(k.end)} paketi silinecek. Süreç sonu buna göre yeniden hesaplanır.`, okText: 'Sil', danger: true, icon: 'ph-trash' }).then(okd => {
+            confirmModal({ title: 'Aylık paket silinsin mi?', text: `${fmtDate(k.start)} – ${fmtDate(k.end)} aylık paketi silinecek. Süreç sonu buna göre yeniden hesaplanır.`, okText: 'Sil', danger: true, icon: 'ph-trash' }).then(okd => {
                 if (!okd) return;
                 p.packages = p.packages.filter(x => x.id !== k.id);
                 saveData(); renderAll(); renderDrawer();
-                toast('Paket silindi');
+                toast('Aylık paket silindi');
             });
             break;
         }
@@ -3839,7 +3988,7 @@ document.addEventListener('click', e => {
                 askPackageStart(p).then(st => {
                     if (!st) return;
                     applyProgramChoice(p, 'extend', st); saveData(); renderAll(); renderDrawer();
-                    toast(`${firstName(p)}: paket eklendi (${fmtDate(st)} – ${fmtDate(addMonthsISO(st, 1))})`);
+                    toast(`${firstName(p)}: aylık paket eklendi (${fmtDate(st)} – ${fmtDate(addMonthsISO(st, 1))})`);
                 });
                 break;
             }
@@ -4044,7 +4193,7 @@ document.getElementById('main').addEventListener('scroll', closePopoverOnScroll,
 const EGG = {
     woman: ['👩', '👩🏻', '👩🏼', '👩🏽', '👩🏾', '👩🏿', '👩‍🦰', '👩‍🦱', '👩‍🦳', '👱‍♀️'],
     globe: ['🌍', '🌎', '🌏'],
-    confetti: ['#7A9A7E', '#E9A15B', '#E58FA8', '#6E9BD1', '#D9B64E', '#A98BD6'],
+    confetti: ['#6DD3CE', '#C8E9A0', '#F7A278', '#A13D63', '#E8C85A', '#D7B5BE'],
     hearts: ['🩷', '💗', '💕', '💖', '🩷'],
     flowers: ['🌸', '🌼', '🌷', '🌺', '🌿', '🍃', '🌸'],
     NAME: 'oytun',
@@ -4126,10 +4275,10 @@ function growSprout() {
     const slot = document.getElementById('sproutSlot');
     if (slot.querySelector('.sprout')) return;
     slot.innerHTML = `<svg class="sprout" viewBox="0 0 30 34" data-egg-sprout>
-        <path d="M15 33 C15 26 15.5 20 14.5 13" fill="none" stroke="#6E8B71" stroke-width="2" stroke-linecap="round"/>
-        <path d="M14.8 18 C10 18.5 4.5 15.5 3.5 9.5 C9 9 13.6 12 14.8 18 Z" fill="#8FAE90"/>
-        <path d="M14.6 13.5 C15.2 7.6 19.8 3.4 26.5 3 C26.4 9.8 21.4 13.6 14.6 13.5 Z" fill="#7A9A7E"/>
-        <path d="M8 33 H22" stroke="#C9B79C" stroke-width="2" stroke-linecap="round"/>
+        <path d="M15 33 C15 26 15.5 20 14.5 13" fill="none" stroke="#64796F" stroke-width="2" stroke-linecap="round"/>
+        <path d="M14.8 18 C10 18.5 4.5 15.5 3.5 9.5 C9 9 13.6 12 14.8 18 Z" fill="#C8E9A0"/>
+        <path d="M14.6 13.5 C15.2 7.6 19.8 3.4 26.5 3 C26.4 9.8 21.4 13.6 14.6 13.5 Z" fill="#6DD3CE"/>
+        <path d="M8 33 H22" stroke="#D7B5BE" stroke-width="2" stroke-linecap="round"/>
     </svg>`;
     anim(slot.querySelector('.sprout'), [{ transform: 'scaleY(0)', opacity: 0 }, { transform: 'scaleY(1.08)', opacity: 1, offset: .7 }, { transform: 'scaleY(1)' }], { duration: 900, easing: 'ease-out' });
     // 15 saniye sonra küçülüp kaybolur; yaprak yeniden düşürülebilir
@@ -4188,7 +4337,7 @@ function kpiEgg(btn) {
 function doneBurst(id) { glowSelect(document.querySelector(`#weekly-tbody tr[data-id="${id}"] select[data-field="weeklyOpStatus"]`)); }
 function glowSelect(sel) {
     if (!sel || reducedMotion()) return;
-    sel.animate([{ boxShadow: '0 0 0 0 rgba(76,140,86,.5)' }, { boxShadow: '0 0 0 8px rgba(76,140,86,0)' }], { duration: 800, easing: 'ease-out' });
+    sel.animate([{ boxShadow: '0 0 0 0 rgba(100,121,111,.45)' }, { boxShadow: '0 0 0 8px rgba(100,121,111,0)' }], { duration: 800, easing: 'ease-out' });
 }
 
 // 5) Saate ve güne göre selam + 6) özel günler
@@ -4363,7 +4512,7 @@ function celebrateWeekDone() {
     localStorage.setItem('diyetWeekDone', wk);
     const tile = document.querySelector('#kpis .kpi');
     if (tile) anim(tile, [{ boxShadow: '0 0 0 0 rgba(217,170,60,0)' }, { boxShadow: '0 0 0 3px rgba(217,170,60,.85), 0 0 26px 4px rgba(217,170,60,.45)', offset: .35 }, { boxShadow: '0 0 0 0 rgba(217,170,60,0)' }], { duration: 1800, easing: 'ease-out' });
-    eggRain({ count: 22, colors: ['#D9AA3C', '#E9C46A', '#F2D98B', '#7A9A7E'], duration: [2600, 3800] });
+    eggRain({ count: 22, colors: ['#E8C85A', '#F7A278', '#C8E9A0', '#6DD3CE'], duration: [2600, 3800] });
 }
 
 // ---- 4) Dönüm noktaları ----
@@ -4398,7 +4547,7 @@ function checkPatientSuccess(p) {
     p.celebrated = [...new Set([...got, ...[5, 10].filter(t => pct >= t)])];
     saveData(false);
     setTimeout(() => {
-        eggRain({ count: 34, colors: ['#7A9A7E', '#A7C4A0', '#E9A15B', '#E58FA8'] });
+        eggRain({ count: 34, colors: ['#6DD3CE', '#C8E9A0', '#F7A278', '#D7B5BE'] });
         toast(`🎉 ${firstName(p)} ilk ölçümden bu yana %${fmtNum(pct, 1)} kilo verdi`, 'ok', 5000);
     }, 450);
 }
@@ -4408,7 +4557,7 @@ let toggleClicks = [];
 function sidebarDizzy(btn) {
     const now = Date.now();
     toggleClicks = toggleClicks.filter(t => now - t < 4000).concat(now);
-    if (toggleClicks.length < 10) return;
+    if (toggleClicks.length < 4) return;
     toggleClicks = [];
     const sb = document.getElementById('sidebar');
     anim(sb, [0, -7, 6, -5, 4, -2, 0].map(x => ({ transform: `translateX(${x}px) rotate(${x * 0.15}deg)` })), { duration: 700, easing: 'ease-out' });
@@ -4442,6 +4591,15 @@ function searchEgg(value) {
     lastHeartSearch = egg ? egg.word : cup || '';
 }
 
+// Çift/üçlü tıklamada tarayıcının kelime/satır seçmesini sürpriz hedeflerinde engelle
+const EGG_TARGETS = '#logoLeaf, .logo, [data-egg], [data-sig-ver], [data-act="toggle-sidebar"], [data-egg-sprout]';
+let lastEggTap = 0;
+document.addEventListener('mousedown', e => {
+    // hedefin üstünde ya da hemen önce bir sürprize tıklanmışsa (menü daralınca düğme kayıyor) seçme yapma
+    if (e.detail > 1 && (e.target.closest(EGG_TARGETS) || Date.now() - lastEggTap < 700)) e.preventDefault();
+    if (e.target.closest(EGG_TARGETS)) lastEggTap = Date.now();
+});
+
 document.addEventListener('click', e => {
     if (e.target.closest('#logoLeaf')) return leafClick();
     const k = e.target.closest('[data-egg]');
@@ -4465,7 +4623,7 @@ document.addEventListener('click', e => {
 document.addEventListener('DOMContentLoaded', () => {
     renderGreeting();
     renderSeasonLogo();
-    setInterval(() => { renderGreeting(); renderSeasonLogo(); renderToday(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
+    setInterval(() => { renderGreeting(); renderSeasonLogo(); renderToday(); renderInsight(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
     setTimeout(checkBreakfast, 1500);
     setTimeout(pollInbox, 2500);
     document.addEventListener('visibilitychange', () => { setTimeout(checkBreakfast, 500); setTimeout(pollInbox, 800); });
