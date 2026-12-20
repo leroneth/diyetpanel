@@ -907,8 +907,8 @@ Bu haftaki görüşmemizi *{ne_zaman}* günü saat *{saatte}* yapabiliriz sizin 
 
 Bu haftaki görüşmemiz için *{yerel_ne_zaman}*,
 
-Türkiye {saat}
 *{konum} {yerel_saat}*
+Türkiye {saat}
 
 uygun mudur? {emoji}`,
     foreign: `Hi, how are you? We can do this week's meeting {en_on}*{en_gün}* at
@@ -939,7 +939,14 @@ Bu haftaki görüşmemiz için *{yerel_ne_zaman}*,
 *Türkiye {saat}*
 *{konum} {yerel_saat}*
 
-uygun mudur? 🙏🏼🩷`],
+uygun mudur? 🙏🏼🩷`, `{hitap} merhaba, nasılsınız?
+
+Bu haftaki görüşmemiz için *{yerel_ne_zaman}*,
+
+Türkiye {saat}
+*{konum} {yerel_saat}*
+
+uygun mudur? {emoji}`],
     foreign: [`Hi, how are you? We can do this week's meeting *{en_ne_zaman}* at
 
 *{konum_en} - {en_yerel_saat}*
@@ -1476,9 +1483,21 @@ let patients = (storedPatients || []).map(normalizePatient);
 let history = loadList('diyetHistory');
 if (history === null) history = migrateCancelLogs(loadList('diyetCancelLogs') || [], patients);
 let deletedKeys = loadList('diyetDeletedKeys') || [];
+// Türkiye saati satırı yerel saat satırının altına (bir kez; kullanıcının diğer değişikliklerine dokunmaz)
+function trTimeLast(tpl) {
+    const lines = String(tpl).split('\n');
+    const isTr = l => /(Türkiye|Turkey)/i.test(l) && /\{(en_)?saat\}/.test(l) && !/yerel/.test(l);
+    const isLoc = l => /\{(en_)?yerel_saat\}/.test(l);
+    const ti = lines.findIndex(isTr), li = lines.findIndex(isLoc);
+    if (ti < 0 || li < 0 || ti > li) return tpl;
+    const [trLine] = lines.splice(ti, 1);
+    lines.splice(lines.findIndex(isLoc) + 1, 0, trLine);
+    return lines.join('\n');
+}
 function normalizeSettings(o) {
     o = o || {};
     const saved = { ...(o.templates || {}) };
+    if (!o.tplTrLast) { Object.keys(saved).forEach(k => { saved[k] = trTimeLast(saved[k]); }); o.tplTrLast = true; }
     Object.keys(saved).forEach(k => { if ((OLD_DEFAULTS[k] || []).includes(saved[k]) || saved[k] === DEFAULT_TEMPLATES[k]) delete saved[k]; });
     return { ...o, calIgnore: Array.isArray(o.calIgnore) ? o.calIgnore : [], closedWeek: o.closedWeek || '', closedAt: o.closedAt || 0, templates: { ...DEFAULT_TEMPLATES, ...saved } };
 }
@@ -3909,7 +3928,10 @@ async function copyLastWeek() {
         await syncCalendar({ auto: true });
     } catch (error) {
         console.error('Geçen hafta kopyalanamadı:', error);
-        toast('Kopyalanamadı. ' + (error.message || ''), 'error', 5000);
+        // "Failed to fetch": script yarıda hata verdi ve cevap gelmedi; bir kısmı kopyalanmış olabilir
+        const net = error instanceof TypeError;
+        toast(net ? 'Takvim scripti cevap veremedi; bir kısmı kopyalanmış olabilir. Takvimde gelecek haftaya bakın; tekrar basmak güvenli, aynı görüşme iki kez oluşmaz.'
+                  : 'Kopyalanamadı. ' + (error.message || ''), 'error', 8000);
     } finally { done(); }
 }
 
