@@ -309,6 +309,18 @@ tr.is-inactive td, tr.is-inactive .name-link { color: var(--text-3); }
 tr:hover .flag-btn, .flag-btn:focus-visible { opacity: 1; }
 .flag-btn:hover { background: var(--surface-2); color: var(--red); }
 .flag-btn.on { opacity: 1; color: var(--red); }
+/* Genel hasta notu: bayrak gibi ama sessiz */
+.note-btn { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 14px; flex-shrink: 0; opacity: 0; transition: opacity .15s, background .15s, color .15s; }
+tr:hover .note-btn, .note-btn:focus-visible { opacity: 1; }
+.note-btn:hover { background: var(--surface-2); color: var(--plum); }
+.note-btn.on { opacity: .75; } .note-btn.on:hover { opacity: 1; }
+/* Balon: bayrak ve not açıklaması */
+.bubble { position: fixed; z-index: 120; max-width: 300px; padding: 10px 13px 11px; border-radius: 14px 14px 14px 4px; background: #FFFFFF; color: var(--plum); font-size: 12.5px; line-height: 1.5; pointer-events: none; box-shadow: 0 0 0 1px var(--stone), 0 10px 28px rgba(53,30,41,.12); opacity: 0; transform: translate(-4px, 4px) scale(.97); transform-origin: 0 100%; transition: opacity .15s, transform .15s; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble.below { border-radius: 4px 14px 14px 14px; transform-origin: 0 0; transform: translate(-4px, -4px) scale(.97); }
+.bubble.show { opacity: 1; transform: none; }
+.bubble .bub-title { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--text-3); margin-bottom: 3px; letter-spacing: .01em; }
+.bubble .bub-title.flag { color: var(--berry); }
+#drawer .note-card textarea { width: 100%; min-height: 44px; resize: none; line-height: 1.5; padding: 10px 12px; overflow: hidden; }
 .ext-tag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 5px; background: var(--orange-bg); color: var(--orange); font-size: 11px; font-weight: 600; }
 .drawer-title .meta .ext-tag { height: 22px; padding: 0 8px; font-size: 12px; }
 .drawer-head-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
@@ -1497,8 +1509,9 @@ function trTimeLast(tpl) {
 function normalizeSettings(o) {
     o = o || {};
     const saved = { ...(o.templates || {}) };
-    if (!o.tplTrLast) { Object.keys(saved).forEach(k => { saved[k] = trTimeLast(saved[k]); }); o.tplTrLast = true; }
+    // Önce hiç değiştirilmemiş (eski) varsayılanlar yeni varsayılana geçer, sonra elle düzenlenmişlerde Türkiye satırı alta iner
     Object.keys(saved).forEach(k => { if ((OLD_DEFAULTS[k] || []).includes(saved[k]) || saved[k] === DEFAULT_TEMPLATES[k]) delete saved[k]; });
+    if (!o.tplTrLast) { Object.keys(saved).forEach(k => { saved[k] = trTimeLast(saved[k]); if (saved[k] === DEFAULT_TEMPLATES[k]) delete saved[k]; }); o.tplTrLast = true; }
     return { ...o, calIgnore: Array.isArray(o.calIgnore) ? o.calIgnore : [], closedWeek: o.closedWeek || '', closedAt: o.closedAt || 0, templates: { ...DEFAULT_TEMPLATES, ...saved } };
 }
 let settings = normalizeSettings(loadObj('diyetSettings'));
@@ -2003,8 +2016,39 @@ function isOrangeColor(hex) {
     const hue = 60 * (((g - b) / d) % 6);
     return hue >= 18 && hue <= 40;                          // turuncular ~30–37°; kırmızı ~0°, sarılar 45–60°
 }
-const flagBtn = p => `<button class="flag-btn ${p.flag ? 'on' : ''}" data-act="toggle-flag" data-id="${p.id}" title="${p.flag ? esc(p.flagNote ? 'Bayrak: ' + p.flagNote : 'Bayrağı kaldır') : 'Bayrak koy'}"><i class="ph${p.flag ? '-fill' : ''} ph-flag"></i></button>`;
-const nameCell = p => `<div class="name-line"><button class="name-link" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}">${esc(p.name)}</button>${flagBtn(p)}</div>`;
+function growNote(ta) { if (!ta) return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; }
+// Bayrak notu ve genel not, üstüne gelince balonda görünür
+const flagBtn = p => `<button class="flag-btn ${p.flag ? 'on' : ''}" data-act="toggle-flag" data-id="${p.id}" ${p.flag && p.flagNote ? `data-bubble="${esc(p.flagNote)}" data-bubble-title="Bayrak${p.flagAt ? ' · ' + fmtDate(p.flagAt) : ''}" data-bubble-kind="flag" aria-label="Bayrağı kaldır"` : `title="${p.flag ? 'Bayrağı kaldır' : 'Bayrak koy'}"`}><i class="ph${p.flag ? '-fill' : ''} ph-flag"></i></button>`;
+const noteBtn = p => { const n = String(p.note || '').trim(); return `<button class="note-btn ${n ? 'on' : ''}" data-act="patient-note" data-id="${p.id}" ${n ? `data-bubble="${esc(n)}" data-bubble-title="Not" aria-label="Notu düzenle"` : 'title="Not ekle"'}><i class="ph ph-note"></i></button>`; };
+// Dolu simgeler (bayrak, not) adın hemen yanında; boşlar (yalnızca satırın üstüne gelince görünen) sonda
+const nameCell = p => { const hasNote = !!String(p.note || '').trim(); const icons = [[p.flag, flagBtn(p)], [hasNote, noteBtn(p)]];
+    return `<div class="name-line"><button class="name-link" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}">${esc(p.name)}</button>${icons.filter(x => x[0]).map(x => x[1]).join('')}${icons.filter(x => !x[0]).map(x => x[1]).join('')}</div>`; };
+
+let bubEl = null, bubFor = null, bubTimer = 0;
+function showBubble(t) {
+    if (!bubEl) { bubEl = document.createElement('div'); bubEl.className = 'bubble'; bubEl.setAttribute('role', 'tooltip'); document.body.appendChild(bubEl); }
+    const kind = t.dataset.bubbleKind || '';
+    bubEl.innerHTML = `${t.dataset.bubbleTitle ? `<div class="bub-title ${kind}"><i class="ph${kind === 'flag' ? '-fill ph-flag' : ' ph-note'}"></i>${esc(t.dataset.bubbleTitle)}</div>` : ''}${esc(t.dataset.bubble)}`;
+    bubEl.classList.remove('show', 'above', 'below');
+    // Simgenin sağ üstüne doğru açılır: sol alt köşesi simgenin hemen üstünde
+    const r = t.getBoundingClientRect(), w = bubEl.offsetWidth, h = bubEl.offsetHeight;
+    const above = r.top - h - 6 > 8;
+    const left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - 4));
+    bubEl.style.left = left + 'px';
+    bubEl.style.top = (above ? r.top - h - 4 : r.bottom + 4) + 'px';
+    bubEl.classList.add(above ? 'above' : 'below');
+    requestAnimationFrame(() => bubEl.classList.add('show'));
+}
+function hideBubble() { clearTimeout(bubTimer); bubFor = null; if (bubEl) bubEl.classList.remove('show'); }
+document.addEventListener('mouseover', e => {
+    const t = e.target.closest('[data-bubble]');
+    if (t === bubFor) return;
+    hideBubble();
+    if (!t) return;
+    bubFor = t; bubTimer = setTimeout(() => { if (bubFor === t && t.isConnected) showBubble(t); }, 120);
+});
+document.addEventListener('scroll', hideBubble, true);
+document.addEventListener('mousedown', hideBubble, true);
 
 function patientMeta(p, { comm = false } = {}) {
     const parts = [];
@@ -2460,10 +2504,15 @@ function closeDrawer() {
         if (isBlankNew(cur)) { patients = patients.filter(x => x !== cur); setTimeout(() => { saveData(false); renderAll(); }, 0); }
         else { delete cur.fresh; saveData(false); }
     }
+    // Esc ile kapatınca alan "change" olayı vermez: yazılan not tablodaki ikona yansısın
+    const ta = document.querySelector('#drawer [data-pf="note"]');
+    const noteChanged = cur && ta && document.activeElement === ta;
+    if (noteChanged) ta.blur();
     drawerPickers = destroyPickers(drawerPickers);
     state.drawer.id = null;
     document.getElementById('drawerLayer').classList.remove('open');
     closePopover();
+    if (cur && !cur.fresh) setTimeout(renderAll, 0);
 }
 
 function patientTimeline(p) {
@@ -2552,6 +2601,7 @@ function renderDrawer() {
     body.scrollTop = prevScroll;
     body.addEventListener('scroll', closePopoverOnScroll, { passive: true });
     body.querySelectorAll('.tl-note.clamp').forEach(n => { if (n.scrollHeight > n.clientHeight + 2) n.nextElementSibling.hidden = false; });
+    growNote(body.querySelector('[data-pf="note"]'));
     const rn = document.getElementById('recNote');
     if (rn) rn.addEventListener('input', () => { rn.style.height = 'auto'; rn.style.height = Math.min(rn.scrollHeight + 2, 320) + 'px'; });
     initDrawerPickers(p);
@@ -2587,6 +2637,10 @@ function drawerGeneral(p) {
         <div class="flag-head"><i class="ph-fill ph-flag"></i><strong>Bayraklı</strong>${p.flagAt ? `<span>${fmtDate(p.flagAt)}</span>` : ''}<button class="btn secondary small" data-act="toggle-flag" data-id="${p.id}">Bayrağı kaldır</button></div>
         <input class="input" data-pf="flagNote" value="${esc(p.flagNote || '')}" placeholder="Neden? (isteğe bağlı, ör. kan tahlili istenecek)" autocomplete="off">
     </div>` : ''}
+    <div class="d-card note-card">
+        <div class="d-card-title">Not</div>
+        <textarea class="input" data-pf="note" rows="1" placeholder="Bu hasta hakkında genel bir not">${esc(p.note || '')}</textarea>
+    </div>
     <div id="dGroupPrompt">${groupPromptHtml(p)}</div>
     ${sheetCardHtml(p)}
     <div class="d-card">
@@ -4029,6 +4083,12 @@ document.addEventListener('click', e => {
         case 'restore': document.getElementById('importFile').click(); break;
         case 'reset-week': resetWeek(); break;
         case 'open-patient': openDrawer(isNaN(+id) ? id : +id, el.dataset.tab || 'genel'); break;
+        case 'patient-note': {
+            hideBubble();
+            openDrawer(isNaN(+id) ? id : +id, 'genel');
+            setTimeout(() => { const ta = document.querySelector('#drawer [data-pf="note"]'); if (ta) { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } }, 320);
+            break;
+        }
         case 'row-menu': isOpenFor(el) ? closePopover() : openRowMenu(el, +id); break;
         case 'cancel-menu': isOpenFor(el) ? closePopover() : openCancelMenu(el, id, el.dataset.current === 'true'); break;
         case 'delete-patient': deletePatient(+id); break;
@@ -4155,6 +4215,7 @@ document.addEventListener('input', e => {
         const p = patientById(state.drawer.id);
         if (!p) return;
         p[pf] = pf === 'phone' || pf === 'city' ? e.target.value.trim() : e.target.value;
+        if (pf === 'note') growNote(e.target);
         if (pf === 'phone' || pf === 'name') refreshDrawerPartial(p);
         saveData(true);
     }
