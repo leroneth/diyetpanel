@@ -305,6 +305,9 @@ tr.is-inactive td, tr.is-inactive .name-link { color: var(--text-3); }
 .empty i { display: block; font-size: 28px; margin-bottom: 8px; color: #CFC4CB; }
 
 .name-line { display: flex; align-items: center; gap: 4px; min-width: 0; }
+/* Görünen aralıklar eşit: ad → 1. simge = 1. simge → 2. simge (simge düğmelerinin iç boşluğu hesaba katıldı) */
+.name-line > .name-link { margin-right: 2px; }
+.name-line > .flag-btn + .note-btn, .name-line > .note-btn + .flag-btn { margin-left: -3px; }
 .flag-btn { width: 24px; height: 24px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 14px; flex-shrink: 0; opacity: 0; transition: opacity .15s, background .15s, color .15s; }
 tr:hover .flag-btn, .flag-btn:focus-visible { opacity: 1; }
 .flag-btn:hover { background: var(--surface-2); color: var(--red); }
@@ -416,6 +419,7 @@ textarea.input { height: auto; padding: 10px 12px; resize: vertical; line-height
 .dt-prep:hover { box-shadow: inset 0 0 0 1.5px #F5C3A3; }
 .dt-sent { background: var(--green-bg); color: var(--green); }
 .dt-cancel { background: transparent; color: var(--text-3); font-weight: 500; text-decoration: line-through; }
+button.dt-cancel:hover { background: var(--surface-2); color: var(--text-2); }
 .fl-a { height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; min-width: 0; transition: background .15s, box-shadow .15s, filter .15s; }
 .fl-a { flex: 1 1 0; padding: 0 8px; }
 .fl-a i { font-size: 15px; flex-shrink: 0; }
@@ -2283,7 +2287,7 @@ function applyOpStatus(p, v) {
         p.weeklyNote = '-';
     } else {
         unmarkCompleted(p);
-        if (v === 'İptal') { p.weeklyDietStatus = 'İptal'; if (p.weeklyNote === '-') p.weeklyNote = ''; }
+        if (v === 'İptal') { if (p.weeklyDietStatus !== 'Gönderildi') p.weeklyDietStatus = 'İptal'; if (p.weeklyNote === '-') p.weeklyNote = ''; }
         else { p.weeklyNote = '-'; if (p.weeklyDietStatus === 'İptal') p.weeklyDietStatus = 'Bekliyor'; }
     }
 }
@@ -2309,11 +2313,13 @@ function flowCellHtml(p) {
 function dietCellHtml(p) {
     const d = p.weeklyDietStatus, id = p.id;
     let a;
-    if (p.weeklyOpStatus === 'İptal' || d === 'İptal') a = `<span class="dt-a dt-cancel">İptal</span>`;
+    const opCancel = p.weeklyOpStatus === 'İptal';
+    if (opCancel && d === 'Gönderildi') a = `<button class="dt-a dt-sent" data-act="diet-menu" data-id="${id}" title="Görüşme iptal oldu ama diyet listesi gönderildi"><i class="ph ph-check-circle"></i>Gönderildi</button>`;
+    else if (opCancel || d === 'İptal') a = `<button class="dt-a dt-cancel" data-act="diet-menu" data-id="${id}" title="Görüşme iptal; diyet listesi yine de gönderildiyse tıklayıp işaretleyin">İptal</button>`;
     else if (d === 'Hazırlanacak') a = `<button class="dt-a dt-prep" data-act="diet-next" data-id="${id}" title="Diyet gönderilince tıklayın"><i class="ph ph-paper-plane-tilt"></i>Hazırlanacak</button>`;
     else if (d === 'Gönderildi') a = `<button class="dt-a dt-sent" data-act="diet-menu" data-id="${id}" title="Diyet gönderildi"><i class="ph ph-check-circle"></i>Gönderildi</button>`;
     else a = `<button class="dt-a dt-wait" data-act="diet-menu" data-id="${id}" title="Görüşme tamamlanınca 'Hazırlanacak' olur">Bekliyor</button>`;
-    return `<div class="dflow" data-id="${id}" data-diet="${esc(p.weeklyOpStatus === 'İptal' ? 'İptal' : d)}">${a}</div>`;
+    return `<div class="dflow" data-id="${id}" data-diet="${esc(opCancel && d !== 'Gönderildi' ? 'İptal' : d)}">${a}</div>`;
 }
 // En sağdaki sütun: mesajı kopyala + hasta onayı (takvimde sarı), sadece ikon
 const MSG_BADGE = '<span class="msg-badge"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.9 5.1 L4.35 6.5 L7.1 3.6"/></svg></span>';
@@ -2333,9 +2339,11 @@ function openFlowMenu(anchor, p) {
     el.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; closePopover(); if (b.dataset.f !== cur) setOp(p, b.dataset.f); });
 }
 const DIET_MENU = [['Bekliyor', 'ph-hourglass-medium', 'Bekliyor'], ['Hazırlanacak', 'ph-paper-plane-tilt', 'Hazırlanacak'], ['Gönderildi', 'ph-check-circle', 'Gönderildi']];
+const DIET_MENU_CANCEL = [['İptal', 'ph-x', 'Gönderilmedi'], ['Gönderildi', 'ph-check-circle', 'Gönderildi']];
 function openDietMenu(anchor, p) {
-    const cur = p.weeklyDietStatus;
-    const el = openPopover(anchor, DIET_MENU.map(([k, ic, l]) => `<button class="menu-item ${cur === k ? 'current' : ''}" data-d="${k}"><i class="ph ${ic}"></i>${l}${cur === k ? '<i class="ph ph-check mi-cur"></i>' : ''}</button>`).join(''), { className: 'flow-menu diet-menu' });
+    const opCancel = p.weeklyOpStatus === 'İptal';
+    const cur = opCancel && p.weeklyDietStatus !== 'Gönderildi' ? 'İptal' : p.weeklyDietStatus;
+    const el = openPopover(anchor, (opCancel ? DIET_MENU_CANCEL : DIET_MENU).map(([k, ic, l]) => `<button class="menu-item ${cur === k ? 'current' : ''}" data-d="${k}"><i class="ph ${ic}"></i>${l}${cur === k ? '<i class="ph ph-check mi-cur"></i>' : ''}</button>`).join(''), { className: 'flow-menu diet-menu' });
     el.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; closePopover(); if (b.dataset.d !== cur) setDiet(p, b.dataset.d); });
 }
 function setDiet(p, v) {
@@ -2361,6 +2369,7 @@ function setOp(p, v) {
     renderAll();
     if (state.drawer.id === p.id) renderDrawer();
     if (v === 'İptal') { const note = document.querySelector(`#weekly-tbody tr[data-id="${p.id}"] .note-edit`); if (note) note.focus(); }
+    if (v !== 'Bekliyor') setTimeout(checkEarlyWeather, 1800);   // günün son görüşmesiyse ve hava güzelse
 }
 // Hasta onayı: takvimdeki etkinlik sarı (onaylı) / gri (onaysız)
 async function setConfirm(p, on) {
@@ -2738,7 +2747,7 @@ function drawerHistory(p) {
                 <div class="tl-icon ${tone}"><i class="ph ${icon}"></i></div>
                 <div class="tl-main">
                     <div class="tl-top">
-                        <div class="tl-title">${title}${it.live ? '<span class="mini-tag">Bu hafta</span>' : ''}${it.type === 'completed' && it.diet ? `<span class="mini-tag">Diyet: ${esc(it.diet)}</span>` : ''}</div>
+                        <div class="tl-title">${title}${it.live ? '<span class="mini-tag">Bu hafta</span>' : ''}${it.diet && (it.type === 'completed' || it.diet === 'Gönderildi') ? `<span class="mini-tag">Diyet: ${esc(it.diet)}</span>` : ''}</div>
                         <div class="tl-actions">
                             ${!it.live || it.type === 'cancelled' ? `<button class="icon-btn" data-act="edit-note" data-id="${esc(it.id)}" title="${it.note ? 'Notu düzenle' : 'Not ekle'}"><i class="ph ph-pencil-simple"></i></button>` : ''}
                             ${it.live ? '' : `<button class="icon-btn" data-act="del-record" data-id="${esc(it.id)}" title="Kaydı sil"><i class="ph ph-trash"></i></button>`}
@@ -3075,7 +3084,7 @@ async function resetWeek() {
     settings.closedAt = Date.now();
     patients.forEach(p => {
         if (p.weeklyOpStatus === 'Tamamlandı') history.push({ id: uid(), type: 'completed', patientId: p.id, patientName: p.name, date: p.weeklyDate || rec, time: p.weeklyTime, diet: p.weeklyDietStatus, note: '', recordedAt: rec });
-        else if (p.weeklyOpStatus === 'İptal') history.push({ id: uid(), type: 'cancelled', patientId: p.id, patientName: p.name, date: p.weeklyDate || rec, time: p.weeklyTime, note: p.weeklyNote === '-' ? '' : (p.weeklyNote || ''), recordedAt: rec });
+        else if (p.weeklyOpStatus === 'İptal') history.push({ id: uid(), type: 'cancelled', patientId: p.id, patientName: p.name, date: p.weeklyDate || rec, time: p.weeklyTime, note: p.weeklyNote === '-' ? '' : (p.weeklyNote || ''), ...(p.weeklyDietStatus === 'Gönderildi' ? { diet: 'Gönderildi' } : {}), recordedAt: rec });
     });
     patients = patients.map(p => {
         const { latestBackup, ...rest } = p;
@@ -3086,6 +3095,7 @@ async function resetWeek() {
     renderAll();
     toast(`Hafta kapatıldı · ${done + cancelled} görüşme geçmişe eklendi`);
     if (done) eggRain({ count: 26, duration: [3200, 4800] });
+    setTimeout(weekClosedWeather, 2500);
     syncCalendar({ auto: true });   // hafta sonuysa sıradaki haftanın randevuları hemen gelsin
 }
 
@@ -4451,6 +4461,84 @@ function celebrateSpecialDay() {
     else eggRain({ chars: EGG.hearts, count: 36 });
 }
 
+// =================== Erken bitti + hava güzel ===================
+// Bugünün görüşmeleri gün ışığı varken bittiyse ya da hafta pazardan önce kapatıldıysa hava durumuna bakılır (Open-Meteo, anahtar gerekmez);
+// hava güzelse bir kart çıkar. Gün için günde bir, hafta için haftada bir.
+const WEATHER_LOC = { name: 'İstanbul', lat: 41.0082, lon: 28.9784 };
+const WX_TEXT = { 0: 'güneşli', 1: 'güneşli', 2: 'parçalı bulutlu' };
+const WX_ART = { 0: '☀️', 1: '🌤️', 2: '⛅' };
+let wxCache = null;
+async function getWeather() {
+    if (wxCache && Date.now() - wxCache.at < 30 * 60 * 1000) return wxCache.data;
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${WEATHER_LOC.lat}&longitude=${WEATHER_LOC.lon}`
+        + '&current=temperature_2m,weather_code,is_day,precipitation,wind_speed_10m'
+        + '&daily=weather_code,temperature_2m_max,precipitation_probability_max,sunset&timezone=Europe%2FIstanbul&forecast_days=7';
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    try {
+        const r = await fetch(u, { signal: ctl.signal });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        wxCache = { at: Date.now(), data };
+        return data;
+    } finally { clearTimeout(t); }
+}
+// Şu an dışarı çıkmaya değer mi: açık/az bulutlu, yağışsız, ılık, rüzgâr sakin, gün batımına en az 45 dk var
+function niceNow(w) {
+    const c = w && w.current, d = w && w.daily;
+    if (!c || !d) return null;
+    // gün batımı "2026-12-24T16:44" ya da saniyeli gelebilir; okunamazsa kış için 16:30 varsayılır
+    const ss = String(d.sunset && d.sunset[0] || '');
+    let sunset = Date.parse(ss + (/T\d\d:\d\d$/.test(ss) ? ':00' : '') + '+03:00');
+    if (isNaN(sunset)) sunset = Date.parse(todayISO() + 'T16:30:00+03:00');
+    const ok = c.weather_code <= 2 && !(c.precipitation > 0) && c.temperature_2m >= 8 && c.wind_speed_10m < 30 && c.is_day === 1 && Date.now() < sunset - 45 * 60 * 1000;
+    return ok ? { temp: Math.round(c.temperature_2m), code: c.weather_code } : null;
+}
+// Hafta sonu (bugünden pazara kadar) güzel bir gün var mı
+function niceDaysLeft(w) {
+    const d = w && w.daily;
+    if (!d) return [];
+    const today = todayISO(), sunday = addDaysISO(weekStart(today), 6);
+    return d.time.map((day, i) => ({ day, code: d.weather_code[i], max: Math.round(d.temperature_2m_max[i]), rain: d.precipitation_probability_max[i] }))
+        .filter(x => x.day > today && x.day <= sunday && x.code <= 2 && (x.rain ?? 0) <= 30 && x.max >= 10);
+}
+const dayNameOf = iso => ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][new Date(iso + 'T12:00:00').getDay()];
+// Bugünün görüşmeleri bitti mi (en az biri tamamlandı, bekleyen yok)
+function todayAllDone() {
+    const today = todayISO(), list = patients.filter(p => p.status === 'Aktif' && p.weeklyDate === today);
+    return list.length > 0 && list.every(p => p.weeklyOpStatus !== 'Bekliyor') && list.some(p => p.weeklyOpStatus === 'Tamamlandı');
+}
+let wxBusy = false;
+async function checkEarlyWeather() {
+    const today = todayISO();
+    if (wxBusy || document.visibilityState !== 'visible' || localStorage.getItem('diyetWxDay') === today || !todayAllDone()) return;
+    wxBusy = true;
+    try {
+        const now = niceNow(await getWeather());
+        if (!now || !todayAllDone()) return;
+        localStorage.setItem('diyetWxDay', today);
+        cornerPet({ kind: 'weather', art: WX_ART[now.code], life: 180000,
+            text: 'İşler erken bitti, hava da güzel!',
+            sub: `${WEATHER_LOC.name}'da şu an ${now.temp}° ve ${WX_TEXT[now.code]}; biraz dışarı çık, havanın tadını çıkar ${WX_ART[now.code]}` });
+    } catch (e) { console.warn('Hava durumu alınamadı', e); }
+    finally { wxBusy = false; }
+}
+async function weekClosedWeather() {
+    const today = todayISO(), wk = weekStart(today);
+    if (new Date(today + 'T12:00:00').getDay() === 0 || localStorage.getItem('diyetWxWeek') === wk) return;   // pazar günü kapatılırsa yok
+    try {
+        const w = await getWeather(), now = niceNow(w), days = niceDaysLeft(w);
+        if (!now && !days.length) return;
+        localStorage.setItem('diyetWxWeek', wk);
+        if (now) localStorage.setItem('diyetWxDay', today);
+        const best = days.slice().sort((a, b) => b.max - a.max)[0];
+        const sub = now
+            ? `Şu an ${now.temp}° ve ${WX_TEXT[now.code]}${best ? `, ${dayNameOf(best.day).toLowerCase()} de ${best.max}° ve ${WX_TEXT[best.code]} görünüyor` : ''}; güzel havanın tadını çıkar ${WX_ART[now.code]}`
+            : `${dayNameOf(best.day)} ${best.max}° ve ${WX_TEXT[best.code]} görünüyor; hafta sonunun tadını çıkar ${WX_ART[best.code]}`;
+        cornerPet({ kind: 'weather', art: WX_ART[now ? now.code : best.code], life: 180000,
+            text: now ? 'Hafta erken bitti, hava da güzel!' : 'Hafta erken bitti, hafta sonu hava güzel!', sub });
+    } catch (e) { console.warn('Hava durumu alınamadı', e); }
+}
+
 // ---- Köşe kartı: su ve mola hatırlatmaları, aramadaki fincan ----
 function petStack() {
     let st = document.getElementById('petStack');
@@ -4459,13 +4547,13 @@ function petStack() {
 }
 const PET_ART = { water: '💧', cup: '☕', breakfast: '🍳', think: '🫶', hearts: '🩷', flowers: '🌸', text: '💌' };
 // replies: [{ label, value }] → cevap düğmeleri; onReply(text) gönderir
-function cornerPet({ kind, text, sub = '', life = 60000, pinned = false, replies = null, onReply = null }) {
+function cornerPet({ kind, text, sub = '', life = 60000, pinned = false, replies = null, onReply = null, art: artChar = '' }) {
     const stack = petStack();
     if (!pinned) stack.querySelectorAll('.corner-pet:not(.pinned)').forEach(x => x.remove());   // otomatik kartlar birbirinin yerine geçer
     const el = document.createElement('div');
     el.className = 'corner-pet ' + kind + (pinned ? ' pinned' : '');
     const steamy = e => `<span class="cp-art"><span class="cp-steam"><i></i><i></i><i></i></span><span class="cp-cup">${e}</span></span>`;
-    const art = kind === 'cup' || kind === 'breakfast' ? steamy(PET_ART[kind]) : `<span class="cp-art"><span class="cp-drop">${PET_ART[kind] || '💌'}</span></span>`;
+    const art = kind === 'cup' || kind === 'breakfast' ? steamy(PET_ART[kind]) : `<span class="cp-art"><span class="cp-drop">${artChar || PET_ART[kind] || '💌'}</span></span>`;
     el.innerHTML = `<div class="cp-main">${art}<span class="cp-text"><strong></strong>${sub ? '<small></small>' : ''}</span><button class="icon-btn" data-cp-close title="Kapat"><i class="ph ph-x"></i></button></div>
         ${replies ? `<div class="cp-replies">${replies.map((r, i) => `<button class="cp-r" data-cp-r="${i}">${esc(r.label)}</button>`).join('')}<button class="cp-r write" data-cp-write><i class="ph ph-pencil-simple"></i>Yaz</button></div>
         <div class="cp-write" hidden><input class="input" maxlength="300" placeholder="Cevabını yaz…"><button class="icon-btn" data-cp-send title="Gönder"><i class="ph ph-paper-plane-right"></i></button></div>` : ''}`;
@@ -4706,7 +4794,7 @@ document.addEventListener('click', e => {
 document.addEventListener('DOMContentLoaded', () => {
     renderGreeting();
     renderSeasonLogo();
-    setInterval(() => { renderGreeting(); renderSeasonLogo(); renderToday(); renderInsight(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
+    setInterval(() => { renderGreeting(); renderSeasonLogo(); renderToday(); renderInsight(); checkEarlyWeather(); tickUsage(); checkBreakfast(); pollInbox(); }, 60000);
     setTimeout(checkBreakfast, 1500);
     setTimeout(pollInbox, 2500);
     document.addEventListener('visibilitychange', () => { setTimeout(checkBreakfast, 500); setTimeout(pollInbox, 800); });
