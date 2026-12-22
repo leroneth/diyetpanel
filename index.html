@@ -1988,7 +1988,8 @@ function renderKpis() {
     const active = patients.filter(p => p.status === 'Aktif');
     const countries = new Set(active.map(countryKeyOf).filter(Boolean));
     const done = active.filter(p => p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi').length;
-    const planned = active.filter(p => p.weeklyDate || p.weeklyOpStatus !== 'Bekliyor').length;
+    // Payda: bu haftanın görüşmeleri; iptal edilenler, randevusu olmayanlar gibi sayılmaz
+    const planned = active.filter(p => (p.weeklyDate || p.weeklyOpStatus !== 'Bekliyor') && p.weeklyOpStatus !== 'İptal').length;
     const tiles = [
         ['✅', 't-green', weekAllDone() ? 'Bu hafta<span class="all-done-tag">Hepsi bitti!</span>' : 'Bu hafta tamamlanan', `${kv(done)}${planned ? `<small>/ ${planned}</small>` : ''}`],
         [EGG.woman[eggWoman % EGG.woman.length], 't-blue', 'Aktif hasta', kv(active.length)],
@@ -4672,9 +4673,8 @@ function dailyWeather() {
 
 // ---- 3) Haftanın bütün görüşmeleri bitti ----
 function weekAllDone() {
-    const planned = patients.filter(p => p.status === 'Aktif' && (p.weeklyDate || p.weeklyOpStatus !== 'Bekliyor'));
-    const done = planned.filter(p => p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi');
-    return planned.length > 0 && done.length > 0 && planned.every(p => p.weeklyOpStatus === 'İptal' || (p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi'));
+    const planned = patients.filter(p => p.status === 'Aktif' && (p.weeklyDate || p.weeklyOpStatus !== 'Bekliyor') && p.weeklyOpStatus !== 'İptal');
+    return planned.length > 0 && planned.every(p => p.weeklyOpStatus === 'Tamamlandı' && p.weeklyDietStatus === 'Gönderildi');
 }
 function celebrateWeekDone() {
     if (state.view !== 'dashboard' || !weekAllDone()) return;
